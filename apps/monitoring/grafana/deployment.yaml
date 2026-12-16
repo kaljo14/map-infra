@@ -5,13 +5,18 @@ metadata:
   namespace: monitoring
 spec:
   replicas: 1
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 0
+      maxUnavailable: 1
   selector:
     matchLabels:
       app: grafana
   template:
     metadata:
       annotations:
-        monitoring.lonctus.com/config-revision: "scrape-60s-v1"
+        monitoring.lonctus.com/config-revision: "rentals-v1"
       labels:
         app: grafana
     spec:
@@ -19,10 +24,8 @@ spec:
         - name: grafana
           image: grafana/grafana:11.6.16@sha256:d67af92050b8d93b393dc741864752a69c9da1ffa39c1bb9af49ad5d9e47d2c3
           env:
-            - name: GF_SECURITY_ADMIN_USER
-              value: admin
-            - name: GF_SECURITY_ADMIN_PASSWORD
-              value: "123"
+            - name: GF_SECURITY_DISABLE_INITIAL_ADMIN_CREATION
+              value: "true"
             - name: GF_PATHS_PROVISIONING
               value: /etc/grafana/provisioning
             - name: GF_SERVER_ROOT_URL

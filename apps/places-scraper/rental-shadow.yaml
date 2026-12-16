@@ -3,15 +3,20 @@ kind: CronJob
 metadata:
   name: rental-shadow
   namespace: lonctus
+  annotations:
+    monitoring.lonctus.com/schedule-since: '2026-12-16T21:35:36+00:00'
 spec:
   # Seven-day Address.bg comparison pilot. Never publishes or sends alerts.
-  schedule: "8,38 * * * *"
-  timeZone: Etc/UTC
+  schedule: "0 8,10,12,14,16,18,20 * * *"
+  timeZone: Europe/Sofia
   concurrencyPolicy: Forbid
   startingDeadlineSeconds: 180
   successfulJobsHistoryLimit: 4
   failedJobsHistoryLimit: 3
   jobTemplate:
+    metadata:
+      labels:
+        app: rental-shadow
     spec:
       backoffLimit: 0
       activeDeadlineSeconds: 1500

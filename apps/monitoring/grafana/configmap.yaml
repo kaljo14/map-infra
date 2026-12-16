@@ -7,10 +7,18 @@ data:
   datasources.yaml: |
     apiVersion: 1
     datasources:
+      - name: Prometheus
+        uid: pi-prometheus
+        type: prometheus
+        url: http://prometheus.monitoring.svc.cluster.local:9090
+        isDefault: true
+        access: proxy
+        jsonData:
+          timeInterval: 60s
       - name: VictoriaMetrics
         type: prometheus
         url: http://victoriametrics.monitoring.svc.cluster.local:8428
-        isDefault: true
+        isDefault: false
         access: proxy
         jsonData:
           timeInterval: 60s

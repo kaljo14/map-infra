@@ -6,3 +6,4 @@ resources:
   - ingress.yaml
   - envoy-config.yaml
   - rental-shadow.yaml
+  - rental-monitor-rbac.yaml

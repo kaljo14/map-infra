@@ -82,6 +82,7 @@ spec:
   interval: 5m
   retryInterval: 1m
   timeout: 5m
+  suspend: false
   path: ./apps/monitoring
   prune: true
   deletionPolicy: Orphan

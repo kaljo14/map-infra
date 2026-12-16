@@ -16,7 +16,7 @@ metadata:
   name: prometheus
   namespace: monitoring
 spec:
-  replicas: 0
+  replicas: 1
   strategy:
     type: Recreate
   selector:
@@ -26,7 +26,7 @@ spec:
     metadata:
       annotations:
         # The config is mounted with subPath and needs a new Pod to take effect.
-        monitoring.lonctus.com/config-revision: "postgres-backup-job-alert-paused-v1"
+        monitoring.lonctus.com/config-revision: "rental-monitor-v1"
       labels:
         app: prometheus
     spec:
@@ -38,7 +38,7 @@ spec:
             - "--config.file=/etc/prometheus/prometheus.yml"
             - "--storage.tsdb.path=/prometheus"
             - "--storage.tsdb.retention.time=15d"
-            - "--web.enable-lifecycle"
+            - "--storage.tsdb.retention.size=3GB"
           ports:
             - containerPort: 9090
           volumeMounts:
