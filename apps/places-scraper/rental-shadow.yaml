@@ -1,0 +1,51 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: rental-shadow
+  namespace: lonctus
+spec:
+  # Seven-day Address.bg comparison pilot. Never publishes or sends alerts.
+  schedule: "8,38 * * * *"
+  timeZone: Etc/UTC
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 180
+  successfulJobsHistoryLimit: 4
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 0
+      activeDeadlineSeconds: 1500
+      template:
+        metadata:
+          labels:
+            app: rental-shadow
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65532
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: compare
+              image: kaljo14/places-scraper:shadow-20261216@sha256:44111f1e3db1ef15ac7c7b1263eb189a6c9781f3d83dd2587bb4e7af2bfd4f7c
+              args: ["--source", "address"]
+              env:
+                - name: SHADOW_DATABASE_URL
+                  valueFrom:
+                    secretKeyRef:
+                      name: rental-shadow
+                      key: url
+              securityContext:
+                readOnlyRootFilesystem: true
+                allowPrivilegeEscalation: false
+                capabilities:
+                  drop: ["ALL"]
+              resources:
+                requests:
+                  cpu: 20m
+                  memory: 48Mi
+                limits:
+                  cpu: 200m
+                  memory: 160Mi

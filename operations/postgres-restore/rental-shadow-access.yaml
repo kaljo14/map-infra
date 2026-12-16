@@ -1,0 +1,21 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: rental-shadow
+  namespace: database-restore
+spec:
+  podSelector:
+    matchLabels:
+      app: postgres-restore
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: lonctus
+          podSelector:
+            matchLabels:
+              app: rental-shadow
+      ports:
+        - protocol: TCP
+          port: 5432

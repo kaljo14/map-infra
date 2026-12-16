@@ -5,488 +5,501 @@ metadata:
   namespace: lonctus
 data:
   martin-config.yaml: |
-    # Martin tile server configuration — all layers for lonctus.com
-    # Tile endpoint: /api/martin/{source}/{z}/{x}/{y}
-
-    # =========================================================
-    # Core data tables
-    # =========================================================
-    tables:
-      places:
-        schema: public
-        geometry_column: location
-        minzoom: 0
-        maxzoom: 22
-        id_column: id
-
-      gtfs_stops:
-        schema: public
-        geometry_column: geom
-        minzoom: 0
-        maxzoom: 22
-        id_column: id
-
-      gtfs_route_shapes:
-        schema: public
-        geometry_column: geometry
-        minzoom: 0
-        maxzoom: 22
-        id_column: id
-
-      osm_pois:
-        schema: public
-        geometry_column: geom
-        minzoom: 10
-        maxzoom: 22
-        id_column: id
-
-      osm_nodes:
-        schema: public
-        geometry_column: geom
-        minzoom: 14
-        maxzoom: 22
-        id_column: id
-
-      osm_edges:
-        schema: public
-        geometry_column: geom
-        minzoom: 13
-        maxzoom: 22
-        id_column: id
-
-      # Metro lines
-      metro_line_M1:
-        schema: public
-        geometry_column: geometry
-        minzoom: 0
-        maxzoom: 22
-        id_column: id
-
-      metro_line_M2:
-        schema: public
-        geometry_column: geometry
-        minzoom: 0
-        maxzoom: 22
-        id_column: id
-
-      metro_line_M3:
-        schema: public
-        geometry_column: geometry
-        minzoom: 0
-        maxzoom: 22
-        id_column: id
-
-      metro_line_M4:
-        schema: public
-        geometry_column: geometry
-        minzoom: 0
-        maxzoom: 22
-        id_column: id
-
-      # Heatmaps & grids
-      population_grid:
-        schema: public
-        geometry_column: geometry
-        minzoom: 8
-        maxzoom: 22
-        id_column: id
-
-      barbershop_density:
-        schema: public
-        geometry_column: geometry
-        minzoom: 8
-        maxzoom: 22
-        id_column: id
-
-      opportunity_heatmap:
-        schema: public
-        geometry_column: geom
-        minzoom: 8
-        maxzoom: 22
-        id_column: id
-
-      food_desert_h3:
-        schema: public
-        geometry_column: geom
-        minzoom: 8
-        maxzoom: 22
-        id_column: id
-
-      grocery_desert_h3:
-        schema: public
-        geometry_column: geom
-        minzoom: 8
-        maxzoom: 22
-        id_column: id
-
-      # Real estate
-      retail_listings:
-        schema: public
-        geometry_column: location
-        minzoom: 12
-        maxzoom: 22
-        id_column: id
-
-      adres_locations:
-        schema: public
-        geometry_column: location
-        minzoom: 12
-        maxzoom: 22
-        id_column: id
-
-      # Zoning params (raw table, not view)
-      sofiaplan_zoning_params:
-        schema: public
-        geometry_column: geom
-        minzoom: 8
-        maxzoom: 22
-        id_column: id
-
-    # =========================================================
-    # SofiaPlan tile views — zoning, demographics, economy
-    # =========================================================
-      sofiaplan_zoning_tiles:
-        schema: public
-        geometry_column: geom
-        minzoom: 8
-        maxzoom: 22
-        id_column: id
-
-      sofiaplan_income_tiles:
-        schema: public
-        geometry_column: geom
-        minzoom: 8
-        maxzoom: 22
-        id_column: id
-
-      sofiaplan_business_turnover_tiles:
-        schema: public
-        geometry_column: geom
-        minzoom: 8
-        maxzoom: 22
-        id_column: id
-
-      sofiaplan_property_prices_tiles:
-        schema: public
-        geometry_column: geom
-        minzoom: 8
-        maxzoom: 22
-        id_column: id
-
-      sofiaplan_neighborhoods_tiles:
-        schema: public
-        geometry_column: geom
-        minzoom: 8
-        maxzoom: 22
-        id_column: id
-
-      sofiaplan_metro_catchments_tiles:
-        schema: public
-        geometry_column: geom
-        minzoom: 8
-        maxzoom: 22
-        id_column: id
-
-      sofiaplan_population_grid_tiles:
-        schema: public
-        geometry_column: geom
-        minzoom: 8
-        maxzoom: 22
-        id_column: id
-
-      sofiaplan_development_potential_tiles:
-        schema: public
-        geometry_column: geom
-        minzoom: 10
-        maxzoom: 22
-        id_column: id
-
-      sofiaplan_census_addresses_tiles:
-        schema: public
-        geometry_column: geom
-        minzoom: 14
-        maxzoom: 22
-        id_column: id
-
-      sofiaplan_demographic_forecast_tiles:
-        schema: public
-        geometry_column: geom
-        minzoom: 8
-        maxzoom: 22
-        id_column: id
-
-      sofiaplan_demographic_forecast_ge_tiles:
-        schema: public
-        geometry_column: geom
-        minzoom: 8
-        maxzoom: 22
-        id_column: id
-
-      sofiaplan_population_potential_tiles:
-        schema: public
-        geometry_column: geom
-        minzoom: 8
-        maxzoom: 22
-        id_column: id
-
-      sofiaplan_residential_load_tiles:
-        schema: public
-        geometry_column: geom
-        minzoom: 8
-        maxzoom: 22
-        id_column: id
-
-    # =========================================================
-    # Transport & accessibility
-    # =========================================================
-      sofiaplan_transit_access_ge_tiles:
-        schema: public
-        geometry_column: geom
-        minzoom: 8
-        maxzoom: 22
-        id_column: id
-
-      sofiaplan_transit_access_district_tiles:
-        schema: public
-        geometry_column: geom
-        minzoom: 8
-        maxzoom: 22
-        id_column: id
-
-      sofiaplan_metro_access_800m_tiles:
-        schema: public
-        geometry_column: geom
-        minzoom: 8
-        maxzoom: 22
-        id_column: id
-
-      sofiaplan_metro_access_1200m_tiles:
-        schema: public
-        geometry_column: geom
-        minzoom: 8
-        maxzoom: 22
-        id_column: id
-
-      sofiaplan_bus_lines_tiles:
-        schema: public
-        geometry_column: geom
-        minzoom: 8
-        maxzoom: 22
-        id_column: id
-
-      sofiaplan_bus_lines_alt_tiles:
-        schema: public
-        geometry_column: geom
-        minzoom: 8
-        maxzoom: 22
-        id_column: id
-
-      sofiaplan_trolleybus_lines_tiles:
-        schema: public
-        geometry_column: geom
-        minzoom: 8
-        maxzoom: 22
-        id_column: id
-
-      sofiaplan_tram_lines_tiles:
-        schema: public
-        geometry_column: geom
-        minzoom: 8
-        maxzoom: 22
-        id_column: id
-
-      sofiaplan_tram_lines_alt_tiles:
-        schema: public
-        geometry_column: geom
-        minzoom: 8
-        maxzoom: 22
-        id_column: id
-
-      sofiaplan_railway_stations_tiles:
-        schema: public
-        geometry_column: geom
-        minzoom: 8
-        maxzoom: 22
-        id_column: id
-
-    # =========================================================
-    # Cycling network
-    # =========================================================
-      sofiaplan_cycling_network_tiles:
-        schema: public
-        geometry_column: geom
-        minzoom: 8
-        maxzoom: 22
-        id_column: id
-
-      sofiaplan_cycling_network_alt_tiles:
-        schema: public
-        geometry_column: geom
-        minzoom: 8
-        maxzoom: 22
-        id_column: id
-
-      sofiaplan_cycling_planned_tiles:
-        schema: public
-        geometry_column: geom
-        minzoom: 8
-        maxzoom: 22
-        id_column: id
-
-    # =========================================================
-    # Parking zones
-    # =========================================================
-      parking_zones_tiles:
-        schema: public
-        geometry_column: geom
-        minzoom: 8
-        maxzoom: 22
-        id_column: id
-
-      sofiaplan_parking_green:
-        schema: public
-        geometry_column: geom
-        minzoom: 8
-        maxzoom: 22
-        id_column: id
-
-      sofiaplan_parking_blue:
-        schema: public
-        geometry_column: geom
-        minzoom: 8
-        maxzoom: 22
-        id_column: id
-
-    # =========================================================
-    # Health services
-    # =========================================================
-      sofiaplan_health_service_concentration_tiles:
-        schema: public
-        geometry_column: geom
-        minzoom: 8
-        maxzoom: 22
-        id_column: id
-
-      sofiaplan_health_infrastructure_concentration_tiles:
-        schema: public
-        geometry_column: geom
-        minzoom: 8
-        maxzoom: 22
-        id_column: id
-
-    # =========================================================
-    # Buildings & urban morphology
-    # =========================================================
-      sofiaplan_building_density_ge_tiles:
-        schema: public
-        geometry_column: geom
-        minzoom: 8
-        maxzoom: 22
-        id_column: id
-
-      sofiaplan_building_footprint_ge_tiles:
-        schema: public
-        geometry_column: geom
-        minzoom: 8
-        maxzoom: 22
-        id_column: id
-
-      sofiaplan_residential_typology_ge_tiles:
-        schema: public
-        geometry_column: geom
-        minzoom: 8
-        maxzoom: 22
-        id_column: id
-
-      sofiaplan_urban_morphology_ge_tiles:
-        schema: public
-        geometry_column: geom
-        minzoom: 8
-        maxzoom: 22
-        id_column: id
-
-    # =========================================================
-    # Pedestrian network
-    # =========================================================
-      sofiaplan_pedestrian_syntax_tiles:
-        schema: public
-        geometry_column: geom
-        minzoom: 10
-        maxzoom: 22
-        id_column: id
-
-      sofiaplan_pedestrian_city_tiles:
-        schema: public
-        geometry_column: geom
-        minzoom: 10
-        maxzoom: 22
-        id_column: id
-
-      sofiaplan_pedestrian_city_alt_tiles:
-        schema: public
-        geometry_column: geom
-        minzoom: 10
-        maxzoom: 22
-        id_column: id
-
-      sofiaplan_pedestrian_municipality_tiles:
-        schema: public
-        geometry_column: geom
-        minzoom: 10
-        maxzoom: 22
-        id_column: id
-
-      sofiaplan_pedestrian_municipality_alt_tiles:
-        schema: public
-        geometry_column: geom
-        minzoom: 10
-        maxzoom: 22
-        id_column: id
-
-      sofiaplan_pedestrian_segmented_tiles:
-        schema: public
-        geometry_column: geom
-        minzoom: 10
-        maxzoom: 22
-        id_column: id
-
-      sofiaplan_pedestrian_integration_tiles:
-        schema: public
-        geometry_column: geom
-        minzoom: 10
-        maxzoom: 22
-        id_column: id
-
-    # =========================================================
-    # Flood risk
-    # =========================================================
-      sofiaplan_flood_risk_low_tiles:
-        schema: public
-        geometry_column: geom
-        minzoom: 8
-        maxzoom: 22
-        id_column: id
-
-      sofiaplan_flood_risk_medium_tiles:
-        schema: public
-        geometry_column: geom
-        minzoom: 8
-        maxzoom: 22
-        id_column: id
-
-      sofiaplan_flood_risk_high_tiles:
-        schema: public
-        geometry_column: geom
-        minzoom: 8
-        maxzoom: 22
-        id_column: id
-
-    # =========================================================
-    # Food desert / grocery analysis
-    # =========================================================
-      grocery_desert_tiles:
-        schema: public
-        geometry_column: geom
-        minzoom: 8
-        maxzoom: 22
-        id_column: id
+    postgres:
+      connection_string: ${DATABASE_URL}
+      auto_publish: false
+      auto_bounds: skip
+      tables:
+        places:
+          schema: public
+          geometry_column: location
+          minzoom: 0
+          maxzoom: 22
+          table: places
+          srid: 4326
+        gtfs_stops:
+          schema: public
+          geometry_column: geom
+          minzoom: 0
+          maxzoom: 22
+          table: gtfs_stops
+          srid: 4326
+        gtfs_route_shapes:
+          schema: public
+          geometry_column: geometry
+          minzoom: 0
+          maxzoom: 22
+          table: gtfs_route_shapes
+          srid: 4326
+        osm_pois:
+          schema: public
+          geometry_column: geom
+          minzoom: 10
+          maxzoom: 22
+          table: osm_pois
+          srid: 4326
+        osm_nodes:
+          schema: public
+          geometry_column: geom
+          minzoom: 14
+          maxzoom: 22
+          table: osm_nodes
+          srid: 4326
+        osm_edges:
+          schema: public
+          geometry_column: geom
+          minzoom: 13
+          maxzoom: 22
+          table: osm_edges
+          srid: 4326
+        metro_line_M1:
+          schema: public
+          geometry_column: geometry
+          minzoom: 0
+          maxzoom: 22
+          table: metro_line_M1
+          srid: 4326
+        metro_line_M2:
+          schema: public
+          geometry_column: geometry
+          minzoom: 0
+          maxzoom: 22
+          table: metro_line_M2
+          srid: 4326
+        metro_line_M3:
+          schema: public
+          geometry_column: geometry
+          minzoom: 0
+          maxzoom: 22
+          table: metro_line_M3
+          srid: 4326
+        metro_line_M4:
+          schema: public
+          geometry_column: geometry
+          minzoom: 0
+          maxzoom: 22
+          table: metro_line_M4
+          srid: 4326
+        population_grid:
+          schema: public
+          geometry_column: geometry
+          minzoom: 8
+          maxzoom: 22
+          table: population_grid
+          srid: 4326
+        barbershop_density:
+          schema: public
+          geometry_column: geometry
+          minzoom: 8
+          maxzoom: 22
+          table: barbershop_density
+          srid: 4326
+        opportunity_heatmap:
+          schema: public
+          geometry_column: geom
+          minzoom: 8
+          maxzoom: 22
+          table: opportunity_heatmap
+          srid: 4326
+        food_desert_h3:
+          schema: public
+          geometry_column: geom
+          minzoom: 8
+          maxzoom: 22
+          table: food_desert_h3
+          srid: 4326
+        grocery_desert_h3:
+          schema: public
+          geometry_column: geom
+          minzoom: 8
+          maxzoom: 22
+          table: grocery_desert_h3
+          srid: 4326
+        retail_listings:
+          schema: public
+          geometry_column: location
+          minzoom: 12
+          maxzoom: 22
+          table: retail_listings
+          srid: 4326
+        adres_locations:
+          schema: public
+          geometry_column: location
+          minzoom: 12
+          maxzoom: 22
+          table: adres_locations
+          srid: 4326
+        sofiaplan_zoning_params:
+          schema: public
+          geometry_column: geom
+          minzoom: 8
+          maxzoom: 22
+          id_column: id
+          table: sofiaplan_zoning_params
+          srid: 4326
+        sofiaplan_zoning_tiles:
+          schema: public
+          geometry_column: geom
+          minzoom: 8
+          maxzoom: 22
+          id_column: id
+          table: sofiaplan_zoning_tiles
+          srid: 4326
+        sofiaplan_income_tiles:
+          schema: public
+          geometry_column: geom
+          minzoom: 8
+          maxzoom: 22
+          id_column: id
+          table: sofiaplan_income_tiles
+          srid: 4326
+        sofiaplan_business_turnover_tiles:
+          schema: public
+          geometry_column: geom
+          minzoom: 8
+          maxzoom: 22
+          id_column: id
+          table: sofiaplan_business_turnover_tiles
+          srid: 4326
+        sofiaplan_property_prices_tiles:
+          schema: public
+          geometry_column: geom
+          minzoom: 8
+          maxzoom: 22
+          id_column: id
+          table: sofiaplan_property_prices_tiles
+          srid: 4326
+        sofiaplan_neighborhoods_tiles:
+          schema: public
+          geometry_column: geom
+          minzoom: 8
+          maxzoom: 22
+          id_column: id
+          table: sofiaplan_neighborhoods_tiles
+          srid: 4326
+        sofiaplan_metro_catchments_tiles:
+          schema: public
+          geometry_column: geom
+          minzoom: 8
+          maxzoom: 22
+          id_column: id
+          table: sofiaplan_metro_catchments_tiles
+          srid: 4326
+        sofiaplan_population_grid_tiles:
+          schema: public
+          geometry_column: geom
+          minzoom: 8
+          maxzoom: 22
+          id_column: id
+          table: sofiaplan_population_grid_tiles
+          srid: 4326
+        sofiaplan_development_potential_tiles:
+          schema: public
+          geometry_column: geom
+          minzoom: 10
+          maxzoom: 22
+          id_column: id
+          table: sofiaplan_development_potential_tiles
+          srid: 4326
+        sofiaplan_census_addresses_tiles:
+          schema: public
+          geometry_column: geom
+          minzoom: 14
+          maxzoom: 22
+          id_column: id
+          table: sofiaplan_census_addresses_tiles
+          srid: 4326
+        sofiaplan_demographic_forecast_tiles:
+          schema: public
+          geometry_column: geom
+          minzoom: 8
+          maxzoom: 22
+          id_column: id
+          table: sofiaplan_demographic_forecast_tiles
+          srid: 4326
+        sofiaplan_demographic_forecast_ge_tiles:
+          schema: public
+          geometry_column: geom
+          minzoom: 8
+          maxzoom: 22
+          id_column: id
+          table: sofiaplan_demographic_forecast_ge_tiles
+          srid: 4326
+        sofiaplan_population_potential_tiles:
+          schema: public
+          geometry_column: geom
+          minzoom: 8
+          maxzoom: 22
+          id_column: id
+          table: sofiaplan_population_potential_tiles
+          srid: 4326
+        sofiaplan_residential_load_tiles:
+          schema: public
+          geometry_column: geom
+          minzoom: 8
+          maxzoom: 22
+          id_column: id
+          table: sofiaplan_residential_load_tiles
+          srid: 4326
+        sofiaplan_transit_access_ge_tiles:
+          schema: public
+          geometry_column: geom
+          minzoom: 8
+          maxzoom: 22
+          id_column: id
+          table: sofiaplan_transit_access_ge_tiles
+          srid: 4326
+        sofiaplan_transit_access_district_tiles:
+          schema: public
+          geometry_column: geom
+          minzoom: 8
+          maxzoom: 22
+          id_column: id
+          table: sofiaplan_transit_access_district_tiles
+          srid: 4326
+        sofiaplan_metro_access_800m_tiles:
+          schema: public
+          geometry_column: geom
+          minzoom: 8
+          maxzoom: 22
+          id_column: id
+          table: sofiaplan_metro_access_800m_tiles
+          srid: 4326
+        sofiaplan_metro_access_1200m_tiles:
+          schema: public
+          geometry_column: geom
+          minzoom: 8
+          maxzoom: 22
+          id_column: id
+          table: sofiaplan_metro_access_1200m_tiles
+          srid: 4326
+        sofiaplan_bus_lines_tiles:
+          schema: public
+          geometry_column: geom
+          minzoom: 8
+          maxzoom: 22
+          id_column: id
+          table: sofiaplan_bus_lines_tiles
+          srid: 4326
+        sofiaplan_bus_lines_alt_tiles:
+          schema: public
+          geometry_column: geom
+          minzoom: 8
+          maxzoom: 22
+          id_column: id
+          table: sofiaplan_bus_lines_alt_tiles
+          srid: 4326
+        sofiaplan_trolleybus_lines_tiles:
+          schema: public
+          geometry_column: geom
+          minzoom: 8
+          maxzoom: 22
+          id_column: id
+          table: sofiaplan_trolleybus_lines_tiles
+          srid: 4326
+        sofiaplan_tram_lines_tiles:
+          schema: public
+          geometry_column: geom
+          minzoom: 8
+          maxzoom: 22
+          id_column: id
+          table: sofiaplan_tram_lines_tiles
+          srid: 4326
+        sofiaplan_tram_lines_alt_tiles:
+          schema: public
+          geometry_column: geom
+          minzoom: 8
+          maxzoom: 22
+          id_column: id
+          table: sofiaplan_tram_lines_alt_tiles
+          srid: 4326
+        sofiaplan_railway_stations_tiles:
+          schema: public
+          geometry_column: geom
+          minzoom: 8
+          maxzoom: 22
+          id_column: id
+          table: sofiaplan_railway_stations_tiles
+          srid: 4326
+        sofiaplan_cycling_network_tiles:
+          schema: public
+          geometry_column: geom
+          minzoom: 8
+          maxzoom: 22
+          id_column: id
+          table: sofiaplan_cycling_network_tiles
+          srid: 4326
+        sofiaplan_cycling_network_alt_tiles:
+          schema: public
+          geometry_column: geom
+          minzoom: 8
+          maxzoom: 22
+          id_column: id
+          table: sofiaplan_cycling_network_alt_tiles
+          srid: 4326
+        sofiaplan_cycling_planned_tiles:
+          schema: public
+          geometry_column: geom
+          minzoom: 8
+          maxzoom: 22
+          id_column: id
+          table: sofiaplan_cycling_planned_tiles
+          srid: 4326
+        parking_zones_tiles:
+          schema: public
+          geometry_column: geom
+          minzoom: 8
+          maxzoom: 22
+          id_column: id
+          table: parking_zones_tiles
+          srid: 4326
+        sofiaplan_parking_green:
+          schema: public
+          geometry_column: geom
+          minzoom: 8
+          maxzoom: 22
+          id_column: id
+          table: sofiaplan_parking_green
+          srid: 4326
+        sofiaplan_parking_blue:
+          schema: public
+          geometry_column: geom
+          minzoom: 8
+          maxzoom: 22
+          id_column: id
+          table: sofiaplan_parking_blue
+          srid: 4326
+        sofiaplan_health_service_concentration_tiles:
+          schema: public
+          geometry_column: geom
+          minzoom: 8
+          maxzoom: 22
+          id_column: id
+          table: sofiaplan_health_service_concentration_tiles
+          srid: 4326
+        sofiaplan_health_infrastructure_concentration_tiles:
+          schema: public
+          geometry_column: geom
+          minzoom: 8
+          maxzoom: 22
+          id_column: id
+          table: sofiaplan_health_infrastructure_concentration_tiles
+          srid: 4326
+        sofiaplan_building_density_ge_tiles:
+          schema: public
+          geometry_column: geom
+          minzoom: 8
+          maxzoom: 22
+          id_column: id
+          table: sofiaplan_building_density_ge_tiles
+          srid: 4326
+        sofiaplan_building_footprint_ge_tiles:
+          schema: public
+          geometry_column: geom
+          minzoom: 8
+          maxzoom: 22
+          id_column: id
+          table: sofiaplan_building_footprint_ge_tiles
+          srid: 4326
+        sofiaplan_residential_typology_ge_tiles:
+          schema: public
+          geometry_column: geom
+          minzoom: 8
+          maxzoom: 22
+          id_column: id
+          table: sofiaplan_residential_typology_ge_tiles
+          srid: 4326
+        sofiaplan_urban_morphology_ge_tiles:
+          schema: public
+          geometry_column: geom
+          minzoom: 8
+          maxzoom: 22
+          id_column: id
+          table: sofiaplan_urban_morphology_ge_tiles
+          srid: 4326
+        sofiaplan_pedestrian_syntax_tiles:
+          schema: public
+          geometry_column: geom
+          minzoom: 10
+          maxzoom: 22
+          table: sofiaplan_pedestrian_syntax_tiles
+          srid: 4326
+        sofiaplan_pedestrian_city_tiles:
+          schema: public
+          geometry_column: geom
+          minzoom: 10
+          maxzoom: 22
+          id_column: id
+          table: sofiaplan_pedestrian_city_tiles
+          srid: 4326
+        sofiaplan_pedestrian_city_alt_tiles:
+          schema: public
+          geometry_column: geom
+          minzoom: 10
+          maxzoom: 22
+          id_column: id
+          table: sofiaplan_pedestrian_city_alt_tiles
+          srid: 4326
+        sofiaplan_pedestrian_municipality_tiles:
+          schema: public
+          geometry_column: geom
+          minzoom: 10
+          maxzoom: 22
+          id_column: id
+          table: sofiaplan_pedestrian_municipality_tiles
+          srid: 4326
+        sofiaplan_pedestrian_municipality_alt_tiles:
+          schema: public
+          geometry_column: geom
+          minzoom: 10
+          maxzoom: 22
+          id_column: id
+          table: sofiaplan_pedestrian_municipality_alt_tiles
+          srid: 4326
+        sofiaplan_pedestrian_segmented_tiles:
+          schema: public
+          geometry_column: geom
+          minzoom: 10
+          maxzoom: 22
+          id_column: id
+          table: sofiaplan_pedestrian_segmented_tiles
+          srid: 4326
+        sofiaplan_pedestrian_integration_tiles:
+          schema: public
+          geometry_column: geom
+          minzoom: 10
+          maxzoom: 22
+          id_column: id
+          table: sofiaplan_pedestrian_integration_tiles
+          srid: 4326
+        sofiaplan_flood_risk_low_tiles:
+          schema: public
+          geometry_column: geom
+          minzoom: 8
+          maxzoom: 22
+          id_column: id
+          table: sofiaplan_flood_risk_low_tiles
+          srid: 4326
+        sofiaplan_flood_risk_medium_tiles:
+          schema: public
+          geometry_column: geom
+          minzoom: 8
+          maxzoom: 22
+          id_column: id
+          table: sofiaplan_flood_risk_medium_tiles
+          srid: 4326
+        sofiaplan_flood_risk_high_tiles:
+          schema: public
+          geometry_column: geom
+          minzoom: 8
+          maxzoom: 22
+          id_column: id
+          table: sofiaplan_flood_risk_high_tiles
+          srid: 4326
+        grocery_desert_tiles:
+          schema: public
+          geometry_column: geom
+          minzoom: 8
+          maxzoom: 22
+          table: grocery_desert_tiles
+          srid: 4326

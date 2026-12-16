@@ -6,6 +6,8 @@ metadata:
   namespace: lonctus
   annotations:
     kustomize.toolkit.fluxcd.io/prune: disabled
+    # Preserve the existing binding, including during recovery of the offline tileserver.
+    kustomize.toolkit.fluxcd.io/ssa: IfNotPresent
 spec:
   accessModes:
     - ReadWriteOnce

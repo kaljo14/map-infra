@@ -39,11 +39,16 @@ spec:
               cpu: 200m
               memory: 256Mi
         - name: places-scraper
-          image: kaljo14/places-scraper:latest@sha256:6841f48bc359249166c1192edf01536c3bd0b9d83c6e0636d83be003e8cbaf02
+          image: kaljo14/places-scraper:pi-20261216@sha256:efeeae45d2d2033c568e75907a586a90695b9477e3602b0e6096c0a4b92fc707
           ports:
             - name: app-port
               containerPort: 8080
               protocol: TCP
+          readinessProbe:
+            tcpSocket:
+              port: app-port
+            periodSeconds: 10
+            timeoutSeconds: 3
           env:
             - name: PORT
               value: "8080"
