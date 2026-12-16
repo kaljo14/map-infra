@@ -24,8 +24,15 @@ spec:
         - name: grafana
           image: grafana/grafana:11.6.16@sha256:d67af92050b8d93b393dc741864752a69c9da1ffa39c1bb9af49ad5d9e47d2c3
           env:
-            - name: GF_SECURITY_DISABLE_INITIAL_ADMIN_CREATION
-              value: "true"
+            - name: GF_SECURITY_ADMIN_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: grafana-admin
+                  key: password
+            - name: GOMAXPROCS
+              value: "2"
+            - name: GOMEMLIMIT
+              value: 320MiB
             - name: GF_PATHS_PROVISIONING
               value: /etc/grafana/provisioning
             - name: GF_SERVER_ROOT_URL
@@ -71,8 +78,8 @@ spec:
               cpu: 100m
               memory: 128Mi
             limits:
-              cpu: 500m
-              memory: 256Mi
+              cpu: '1'
+              memory: 512Mi
       volumes:
         - name: datasources
           configMap:
