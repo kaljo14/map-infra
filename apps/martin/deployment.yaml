@@ -15,7 +15,7 @@ spec:
       labels:
         app: martin
       annotations:
-        lonctus.com/catalog: "schema-47"
+        lonctus.com/catalog: "schema-47-fields"
         prometheus.io/scrape: "true"
         prometheus.io/port: "9901"
         prometheus.io/path: "/stats/prometheus"
@@ -46,6 +46,12 @@ spec:
         - name: app-port
           containerPort: 3000
           protocol: TCP
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: app-port
+          timeoutSeconds: 3
+          periodSeconds: 5
         env:
         - name: DATABASE_URL
           valueFrom:

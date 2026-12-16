@@ -1,6 +1,6 @@
 # Living map on the Pi
 
-The ARM64 frontend comes from my-map commit 7791ecf. The API comes from geoapi commit 4bd17b4 and the comparison worker from b3e2d0f. The frontend passes the Clerk bearer token through nginx to Envoy on the places-scraper Service. Only the internal application container listens on 8080 for direct API reads. Never set LOCAL_MAP or VITE_LOCAL_GUEST on this deployment.
+The ARM64 frontend comes from my-map commit 6b86dc5. The API comes from geoapi commit 4bd17b4 and the comparison worker from b3e2d0f. The frontend passes the Clerk bearer token through nginx to Envoy on the places-scraper Service. Only the internal application container listens on 8080 for direct API reads. Never set LOCAL_MAP or VITE_LOCAL_GUEST on this deployment.
 
 ## Recovery prerequisites
 

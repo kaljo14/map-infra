@@ -91,6 +91,20 @@ def main():
             assert meta.get("annotations", {}).get("kustomize.toolkit.fluxcd.io/prune") == "disabled", (
                 f"Unprotected persistent resource: {identity(doc)}"
             )
+        if kind == "ConfigMap" and meta["name"] == "martin-config":
+            tables = yaml.safe_load(doc["data"]["martin-config.yaml"])["postgres"]["tables"]
+            # Martin returns geometry alone for explicit tables without properties.
+            for name, table in tables.items():
+                assert table.get("properties"), f"Missing Martin tile fields: {name}"
+            required = {
+                "pedestrian_sensors_tiles": {"device_id", "total_pedestrians"},
+                "calibrated_foot_traffic_tiles": {"predicted_hourly", "global_percentile"},
+                "ultimate_foot_traffic_tiles": {"predicted_hourly", "syntax_pctl", "poi_pctl"},
+                "sofiaplan_income_tiles": {"score", "label"},
+                "sofiaplan_zoning_tiles": {"score", "label"},
+            }
+            for name, fields in required.items():
+                assert fields <= tables.get(name, {}).get("properties", {}).keys(), name
         if kind == "HelmRelease" and meta["name"] == "postgres":
             spec = doc["spec"]
             assert spec["releaseName"] == "postgres"
