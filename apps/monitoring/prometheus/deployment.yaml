@@ -26,7 +26,7 @@ spec:
     metadata:
       annotations:
         # The config is mounted with subPath and needs a new Pod to take effect.
-        monitoring.lonctus.com/config-revision: "rental-monitor-v1"
+        monitoring.lonctus.com/config-revision: "pi-ssd-v1"
       labels:
         app: prometheus
     spec:
@@ -37,8 +37,14 @@ spec:
           args:
             - "--config.file=/etc/prometheus/prometheus.yml"
             - "--storage.tsdb.path=/prometheus"
-            - "--storage.tsdb.retention.time=15d"
-            - "--storage.tsdb.retention.size=3GB"
+            - "--storage.tsdb.retention.time=7d"
+            - "--storage.tsdb.retention.size=1GB"
+            - "--query.max-concurrency=4"
+            - "--query.max-samples=5000000"
+            - "--query.timeout=45s"
+          env:
+            - name: GOMEMLIMIT
+              value: 448MiB
           ports:
             - containerPort: 9090
           volumeMounts:
@@ -55,19 +61,22 @@ spec:
               path: /-/ready
               port: 9090
             initialDelaySeconds: 5
-            periodSeconds: 5
+            periodSeconds: 10
+            timeoutSeconds: 5
             failureThreshold: 30
           readinessProbe:
             httpGet:
               path: /-/ready
               port: 9090
             periodSeconds: 10
+            timeoutSeconds: 5
           livenessProbe:
             httpGet:
               path: /-/healthy
               port: 9090
             periodSeconds: 15
-            failureThreshold: 3
+            timeoutSeconds: 5
+            failureThreshold: 4
           resources:
             requests:
               cpu: 100m

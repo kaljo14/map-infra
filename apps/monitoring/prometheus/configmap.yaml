@@ -6,7 +6,7 @@ metadata:
 data:
   prometheus.yml: |
     global:
-      # Reduce sample ingestion and rule evaluation on the SD-backed Pi.
+      # Keep host pressure, probe and alert measurements at one-minute resolution.
       scrape_interval: 60s
       evaluation_interval: 60s
       external_labels:
@@ -39,6 +39,11 @@ data:
             namespaces:
               names: [lonctus]
         relabel_configs:
+          # Pod discovery emits a target per declared container port. Keep one
+          # target before rewriting its address to the Envoy admin port.
+          - source_labels: [__meta_kubernetes_pod_phase, __meta_kubernetes_pod_container_name, __meta_kubernetes_pod_container_port_name]
+            action: keep
+            regex: Running;envoy;http
           - source_labels: [__meta_kubernetes_pod_annotation_prometheus_io_scrape]
             action: keep
             regex: "true"
@@ -111,3 +116,8 @@ data:
             regex: (.+)
             target_label: __metrics_path__
             replacement: /api/v1/nodes/$1/proxy/metrics/cadvisor
+        metric_relabel_configs:
+          # Retain resource and OOM metrics used by provisioned dashboards/rules.
+          - source_labels: [__name__]
+            action: keep
+            regex: container_(cpu_usage_seconds_total|memory_usage_bytes|memory_working_set_bytes|spec_cpu_period|spec_cpu_quota|spec_memory_limit_bytes|network_receive_bytes_total|network_transmit_bytes_total|oom_events_total|start_time_seconds)

@@ -1,5 +1,16 @@
 # Running the Pi on an SD card
 
+The SD-card measurements below are historical. The SSD monitoring configuration
+adds pressure stall and file-cache refault charts to the Raspberry Pi Overview.
+It keeps one-minute scrapes and rule evaluation, retains up to seven days of
+Prometheus data subject to the 1 GB setting, and refreshes provisioned Grafana
+dashboards every two minutes. The shorter retention removes older metrics after
+rollout. Prometheus caps query concurrency at four and individual queries at
+five million samples. Shorten the range of any dashboard query that reaches
+this cap. cAdvisor storage is limited to the metrics used by the built-in
+dashboards and rules, plus working-set memory, so custom queries for other
+cAdvisor metrics stop receiving new samples.
+
 The reported live samples showed 28–57% I/O wait while about 1.1 GiB of RAM
 was available. K3s, container images and the application PVCs share `mmcblk0`.
 This supports investigating storage contention. It does not establish that the
