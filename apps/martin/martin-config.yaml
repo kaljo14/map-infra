@@ -5,8 +5,12 @@ metadata:
   namespace: lonctus
 data:
   martin-config.yaml: |
+    worker_processes: 2
+    cache:
+      size_mb: 32
     postgres:
       connection_string: ${DATABASE_URL}
+      pool_size: 6
       auto_publish: false
       auto_bounds: skip
       tables:

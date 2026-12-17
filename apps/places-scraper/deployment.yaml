@@ -7,6 +7,9 @@ metadata:
     app: places-scraper
 spec:
   replicas: 1
+  # Keep a single API process and run startup migrations with no overlapping Pod.
+  strategy:
+    type: Recreate
   selector:
     matchLabels:
       app: places-scraper
@@ -23,10 +26,14 @@ spec:
         # Envoy Sidecar (Exposed)
         - name: envoy
           image: envoyproxy/envoy:v1.39-latest@sha256:dd85940439de19a0b6ae8419610363ea0ad351d9a994ea007161c206ec1e1865
+          args: ["--config-path", "/etc/envoy/envoy.yaml", "--concurrency", "1"]
           ports:
             - name: http
               containerPort: 8000 # Exposed port
               protocol: TCP
+          readinessProbe:
+            tcpSocket:
+              port: http
           volumeMounts:
             - name: envoy-config
               mountPath: /etc/envoy
@@ -45,13 +52,16 @@ spec:
               containerPort: 8080
               protocol: TCP
           readinessProbe:
-            tcpSocket:
+            httpGet:
+              path: /readyz
               port: app-port
             periodSeconds: 10
             timeoutSeconds: 3
           env:
             - name: PORT
               value: "8080"
+            - name: GOMEMLIMIT
+              value: 384MiB
             - name: POSTGRES_USER
               valueFrom:
                 secretKeyRef:
