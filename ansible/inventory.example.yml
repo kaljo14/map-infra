@@ -1,0 +1,9 @@
+---
+map_hosts:
+  hosts:
+    map-replacement:
+      ansible_host: 192.0.2.10
+      ansible_user: ubuntu
+      # Leave empty when Ubuntu is already installed on the intended SSD.
+      # Supply an existing ext4 filesystem UUID to mount it at /srv/map-data.
+      map_storage_uuid: ""

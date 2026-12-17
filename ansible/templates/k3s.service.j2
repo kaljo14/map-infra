@@ -1,0 +1,26 @@
+[Unit]
+Description=K3s server for the map
+Documentation=https://docs.k3s.io/
+Wants=network-online.target
+After=network-online.target
+{% if map_storage_uuid | length > 0 %}
+RequiresMountsFor=/srv/map-data
+AssertPathIsMountPoint=/srv/map-data
+{% endif %}
+
+[Service]
+Type=notify
+{% if map_storage_uuid | length > 0 %}
+ExecStartPre=/usr/bin/findmnt --noheadings --mountpoint /srv/map-data --source UUID={{ map_storage_uuid }}
+{% endif %}
+ExecStart=/usr/local/bin/k3s server
+KillMode=process
+Delegate=yes
+LimitNOFILE=1048576
+TasksMax=infinity
+Restart=always
+RestartSec=5s
+TimeoutStartSec=180s
+
+[Install]
+WantedBy=multi-user.target

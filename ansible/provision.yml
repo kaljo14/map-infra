@@ -1,0 +1,238 @@
+---
+- name: Provision a fresh single-node map host
+  hosts: map_hosts
+  become: true
+  gather_facts: true
+  any_errors_fatal: true
+  vars:
+    map_k3s_data_dir: "{{ '/srv/map-data/k3s' if map_storage_uuid | length > 0 else '/var/lib/rancher/k3s' }}"
+    k3s_release: v1.34.12+k3s1
+    k3s_assets:
+      aarch64:
+        name: k3s-arm64
+        sha256: 67e3e242ba23480634caecc18939feff3a558756b340e4ef964552d748b0271e
+      x86_64:
+        name: k3s
+        sha256: ef1df26b26276c0f6d962391c94e12f9362d1f1e30ec7a7926e9ddb84b0d66ce
+    k3s_asset: "{{ k3s_assets[ansible_facts.architecture] }}"
+
+  pre_tasks:
+    - name: Validate the target and storage inputs
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | length == 1
+          - ansible_facts.distribution == 'Ubuntu'
+          - ansible_facts.distribution_version == '24.04'
+          - ansible_facts.service_mgr == 'systemd'
+          - ansible_facts.architecture in k3s_assets
+          - ansible_facts.default_ipv4.address is defined
+          - map_storage_uuid is defined
+          - map_storage_uuid is string
+          - map_storage_uuid == '' or map_storage_uuid is match('^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$')
+        fail_msg: Select one fresh Ubuntu Server 24.04 LTS AMD64 or ARM64 host with a default IPv4 route.
+
+    - name: Read available cgroup v2 controllers
+      ansible.builtin.command: cat /sys/fs/cgroup/cgroup.controllers
+      register: cgroup_controllers
+      changed_when: false
+      check_mode: false
+
+    - name: Check for active swap
+      ansible.builtin.command: swapon --noheadings --show=NAME
+      register: active_swap
+      changed_when: false
+      check_mode: false
+
+    - name: Verify the kernel is ready for the default kubelet
+      ansible.builtin.assert:
+        that:
+          - "'memory' in cgroup_controllers.stdout.split()"
+          - active_swap.stdout == ''
+        fail_msg: Enable the cgroup v2 memory controller and configure the host to boot without swap before provisioning.
+
+    - name: Inspect the provisioning record
+      ansible.builtin.stat:
+        path: /etc/map-host-storage
+      register: provisioning_record
+
+    - name: Inspect paths that indicate an existing K3s installation
+      ansible.builtin.stat:
+        path: "{{ item }}"
+        follow: false
+      loop:
+        - /etc/rancher/k3s
+        - /etc/systemd/system/k3s.service
+        - /etc/systemd/system/k3s-agent.service
+        - /usr/local/bin/k3s
+        - /var/lib/rancher/k3s/server
+        - /srv/map-data/k3s/server
+      register: existing_k3s
+
+    - name: Refuse to adopt an unmanaged cluster
+      ansible.builtin.assert:
+        that:
+          - provisioning_record.stat.exists or not (existing_k3s.results | selectattr('stat.exists') | list)
+        fail_msg: The target already has K3s files. Use a fresh host for this playbook.
+
+    - name: Read the original disk choice on an Ansible-managed host
+      ansible.builtin.slurp:
+        src: /etc/map-host-storage
+      register: recorded_storage
+      when: provisioning_record.stat.exists
+
+    - name: Refuse to relocate K3s data on a previously provisioned host
+      ansible.builtin.assert:
+        that: (recorded_storage.content | b64decode | trim) == (map_storage_uuid or 'root')
+      when: provisioning_record.stat.exists
+
+  tasks:
+    - name: Configure the dedicated storage filesystem
+      ansible.builtin.include_tasks: storage.yml
+      when: map_storage_uuid | length > 0
+
+    - name: Record the storage choice for subsequent runs
+      ansible.builtin.copy:
+        content: "{{ map_storage_uuid or 'root' }}\n"
+        dest: /etc/map-host-storage
+        owner: root
+        group: root
+        mode: '0644'
+        force: false
+
+    - name: Install host packages
+      ansible.builtin.apt:
+        name:
+          - ca-certificates
+          - curl
+          - git
+          - iptables
+          - jq
+        update_cache: true
+        cache_valid_time: 3600
+        state: present
+        lock_timeout: 120
+
+    - name: Install the pinned and checksum-verified K3s binary
+      ansible.builtin.get_url:
+        url: "https://github.com/k3s-io/k3s/releases/download/{{ k3s_release | urlencode }}/{{ k3s_asset.name }}"
+        checksum: "sha256:{{ k3s_asset.sha256 }}"
+        dest: /usr/local/bin/k3s
+        owner: root
+        group: root
+        mode: '0755'
+        timeout: 60
+      notify: Restart K3s
+
+    - name: Create K3s configuration and manifest directories
+      ansible.builtin.file:
+        path: "{{ item }}"
+        state: directory
+        owner: root
+        group: root
+        mode: '0700'
+      loop:
+        - /etc/rancher/k3s
+        - "{{ map_k3s_data_dir }}/server/manifests"
+
+    - name: Configure K3s and local-path storage
+      ansible.builtin.template:
+        src: k3s-config.yml.j2
+        dest: /etc/rancher/k3s/config.yaml
+        owner: root
+        group: root
+        mode: '0600'
+      notify: Restart K3s
+      when: not ansible_check_mode or provisioning_record.stat.exists
+
+    - name: Set the Traefik NodePorts used by the tunnel
+      ansible.builtin.template:
+        src: traefik.yml.j2
+        dest: "{{ map_k3s_data_dir }}/server/manifests/traefik-nodeports.yaml"
+        owner: root
+        group: root
+        mode: '0600'
+      when: not ansible_check_mode or provisioning_record.stat.exists
+
+    - name: Install the K3s systemd unit
+      ansible.builtin.template:
+        src: k3s.service.j2
+        dest: /etc/systemd/system/k3s.service
+        owner: root
+        group: root
+        mode: '0644'
+      notify: Restart K3s
+
+    - name: Apply K3s service changes before checking readiness
+      ansible.builtin.meta: flush_handlers
+      when: not ansible_check_mode
+
+    - name: Enable the K3s server across reboots
+      ansible.builtin.systemd_service:
+        name: k3s
+        enabled: true
+        state: started
+      when: not ansible_check_mode
+
+    - name: Verify cluster and ingress readiness
+      when: not ansible_check_mode
+      block:
+        - name: Wait for the Kubernetes API
+          ansible.builtin.command: >-
+            /usr/local/bin/k3s kubectl --context=default --request-timeout=5s get --raw=/readyz
+          register: k3s_api
+          changed_when: false
+          until: k3s_api.rc == 0
+          retries: 30
+          delay: 5
+
+        - name: Wait for the node to be Ready
+          ansible.builtin.command: >-
+            /usr/local/bin/k3s kubectl --context=default wait --for=condition=Ready node --all --timeout=180s
+          changed_when: false
+
+        - name: Verify local-path storage is registered
+          ansible.builtin.command: >-
+            /usr/local/bin/k3s kubectl --context=default --request-timeout=5s get storageclass local-path
+          register: local_storage
+          changed_when: false
+          until: local_storage.rc == 0
+          retries: 24
+          delay: 5
+
+        - name: Verify the Traefik Service type and both NodePorts
+          ansible.builtin.command:
+            argv:
+              - /usr/local/bin/k3s
+              - kubectl
+              - --context=default
+              - --request-timeout=5s
+              - --namespace=kube-system
+              - get
+              - service
+              - traefik
+              - '-o=jsonpath={.spec.type} {.spec.ports[?(@.name=="web")].nodePort} {.spec.ports[?(@.name=="websecure")].nodePort}'
+          register: traefik_service
+          changed_when: false
+          until: traefik_service.rc == 0 and traefik_service.stdout == 'NodePort 31336 30788'
+          retries: 36
+          delay: 5
+
+        - name: Wait for Traefik to answer on its HTTP NodePort
+          ansible.builtin.uri:
+            url: "http://{{ ansible_facts.default_ipv4.address }}:31336/"
+            status_code: [200, 301, 302, 307, 308, 401, 403, 404]
+            follow_redirects: none
+            use_proxy: false
+            timeout: 5
+          register: traefik_probe
+          until: traefik_probe is succeeded
+          retries: 36
+          delay: 5
+
+  handlers:
+    - name: Restart K3s
+      ansible.builtin.systemd_service:
+        name: k3s
+        daemon_reload: true
+        state: restarted
+      when: not ansible_check_mode

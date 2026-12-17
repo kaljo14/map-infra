@@ -1,0 +1,5 @@
+data-dir: {{ map_k3s_data_dir }}
+default-local-storage-path: {{ map_k3s_data_dir }}/storage
+write-kubeconfig-mode: "0600"
+disable:
+  - servicelb

@@ -1,0 +1,26 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: lonctus-recovered-database
+  namespace: database-restore
+spec:
+  podSelector:
+    matchLabels:
+      app: postgres-restore
+  policyTypes:
+  - Ingress
+  ingress:
+  - from:
+    - namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: lonctus
+      podSelector:
+        matchExpressions:
+        - key: app
+          operator: In
+          values:
+          - martin
+          - places-scraper
+    ports:
+    - protocol: TCP
+      port: 5432

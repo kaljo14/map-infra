@@ -1,5 +1,7 @@
 # Flux CD deployment and Renovate image updates
 
+For a blank or replacement server, start with the [Ansible host recovery runbook](docs/host-recovery.md).
+
 ## Fresh Flux installation on Ubuntu
 
 Use this path when there is no working GitOps installation to migrate. Flux

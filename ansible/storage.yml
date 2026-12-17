@@ -1,0 +1,82 @@
+---
+- name: Inspect the requested filesystem
+  ansible.builtin.command: "blkid -U {{ map_storage_uuid }}"
+  register: requested_device
+  changed_when: false
+  check_mode: false
+  failed_when: requested_device.rc != 0
+
+- name: Confirm the requested device has an ext4 filesystem
+  ansible.builtin.command: "blkid -s TYPE -o value {{ requested_device.stdout }}"
+  register: requested_filesystem
+  changed_when: false
+  check_mode: false
+  failed_when: requested_filesystem.rc != 0 or requested_filesystem.stdout != 'ext4'
+
+- name: Check where the filesystem is mounted
+  ansible.builtin.command: "findmnt --list --noheadings --output TARGET,FSROOT --source UUID={{ map_storage_uuid }}"
+  register: requested_mounts
+  changed_when: false
+  failed_when: requested_mounts.rc not in [0, 1]
+  check_mode: false
+
+- name: Check the active filesystem at the dedicated mountpoint
+  ansible.builtin.command: findmnt --noheadings --output UUID --mountpoint /srv/map-data
+  register: active_mount
+  changed_when: false
+  failed_when: active_mount.rc not in [0, 1]
+  check_mode: false
+
+- name: Check the dedicated mountpoint entry in fstab
+  ansible.builtin.command: findmnt --fstab --noheadings --output SOURCE --mountpoint /srv/map-data
+  register: saved_mount
+  changed_when: false
+  failed_when: saved_mount.rc not in [0, 1]
+  check_mode: false
+
+- name: Inspect the dedicated mountpoint path
+  ansible.builtin.stat:
+    path: /srv/map-data
+    follow: false
+  register: mount_directory
+
+- name: Verify the disk and mountpoint do not conflict with existing mounts
+  ansible.builtin.assert:
+    that:
+      - not mount_directory.stat.exists or mount_directory.stat.isdir
+      # Kubelet bind-mounts directories from this filesystem into PVC consumers.
+      - >-
+        requested_mounts.rc == 1 or (active_mount.stdout == map_storage_uuid and
+        (requested_mounts.stdout_lines | select('search', ' +/$') |
+        map('regex_replace', ' +/$', '') | list) == ['/srv/map-data'])
+      - active_mount.rc == 1 or active_mount.stdout == map_storage_uuid
+      - saved_mount.rc == 1 or saved_mount.stdout == 'UUID=' ~ map_storage_uuid
+
+- name: Look for files that would be hidden by the mount
+  ansible.builtin.command: find /srv/map-data -mindepth 1 -maxdepth 1 -print -quit
+  register: underlying_files
+  changed_when: false
+  failed_when: underlying_files.rc != 0 or underlying_files.stdout != ''
+  check_mode: false
+  when: mount_directory.stat.exists and active_mount.rc == 1
+
+- name: Persist and mount the existing ext4 filesystem
+  ansible.posix.mount:
+    path: /srv/map-data
+    src: "UUID={{ map_storage_uuid }}"
+    fstype: ext4
+    opts: defaults,nofail,x-systemd.device-timeout=30s
+    passno: '2'
+    state: mounted
+
+- name: Inspect the storage volume for existing cluster data
+  ansible.builtin.stat:
+    path: /srv/map-data/k3s
+  register: disk_cluster
+  when: not ansible_check_mode or active_mount.rc == 0
+
+- name: Refuse to start a fresh cluster with pre-existing data on the volume
+  ansible.builtin.assert:
+    that: provisioning_record.stat.exists or not disk_cluster.stat.exists
+    fail_msg: The dedicated filesystem already contains a k3s directory. Supply an empty filesystem or recover the old datastore separately.
+  when: not ansible_check_mode or active_mount.rc == 0
