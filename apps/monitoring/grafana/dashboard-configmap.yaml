@@ -317,9 +317,83 @@ data:
           "transformations": [
             { "id": "organize", "options": { "excludeByName": { "Time": true }, "renameByName": { "namespace": "Namespace", "pod": "Pod", "Value": "Restarts (24h)" } } }
           ]
+        },
+        {
+          "id": 1001,
+          "title": "I/O and Memory Pressure",
+          "description": "Share of time at least one task was stalled (some), or all non-idle tasks were stalled (full).",
+          "type": "timeseries",
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 0,
+            "y": 35
+          },
+          "datasource": {
+            "type": "prometheus",
+            "uid": "pi-prometheus"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "percentunit",
+              "min": 0,
+              "max": 1
+            }
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "rate(node_pressure_io_waiting_seconds_total[5m])",
+              "legendFormat": "I/O some"
+            },
+            {
+              "refId": "B",
+              "expr": "rate(node_pressure_io_stalled_seconds_total[5m])",
+              "legendFormat": "I/O full"
+            },
+            {
+              "refId": "C",
+              "expr": "rate(node_pressure_memory_waiting_seconds_total[5m])",
+              "legendFormat": "Memory some"
+            },
+            {
+              "refId": "D",
+              "expr": "rate(node_pressure_memory_stalled_seconds_total[5m])",
+              "legendFormat": "Memory full"
+            }
+          ]
+        },
+        {
+          "id": 1002,
+          "title": "File Cache Refaults",
+          "description": "File pages accessed again after eviction from memory.",
+          "type": "timeseries",
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 12,
+            "y": 35
+          },
+          "datasource": {
+            "type": "prometheus",
+            "uid": "pi-prometheus"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "suffix: pages/s",
+              "min": 0
+            }
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "rate(node_vmstat_workingset_refault_file[5m])",
+              "legendFormat": "Refaults"
+            }
+          ]
         }
       ],
-      "refresh": "60s",
+      "refresh": "2m",
       "schemaVersion": 39,
       "tags": ["raspberry-pi", "infrastructure"],
       "templating": { "list": [] },
@@ -598,7 +672,7 @@ data:
           ]
         }
       ],
-      "refresh": "60s",
+      "refresh": "2m",
       "schemaVersion": 39,
       "tags": ["envoy", "loki", "access-logs"],
       "templating": { "list": [] },
@@ -982,7 +1056,7 @@ data:
           ]
         }
       ],
-      "refresh": "60s",
+      "refresh": "2m",
       "schemaVersion": 39,
       "tags": ["RED", "envoy", "latency", "performance"],
       "templating": { "list": [] },
@@ -1238,7 +1312,7 @@ data:
           ]
         }
       ],
-      "refresh": "60s",
+      "refresh": "2m",
       "schemaVersion": 39,
       "tags": ["lonctus", "pods", "health"],
       "templating": { "list": [] },
@@ -1256,9 +1330,9 @@ data:
       "timezone": "Europe/Sofia",
       "schemaVersion": 39,
       "version": 1,
-      "refresh": "1m",
+      "refresh": "2m",
       "time": {
-        "from": "now-7d",
+        "from": "now-24h",
         "to": "now"
       },
       "panels": [

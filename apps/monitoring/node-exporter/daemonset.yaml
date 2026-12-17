@@ -28,6 +28,7 @@ spec:
             - --path.procfs=/host/proc
             - --path.sysfs=/host/sys
             - --path.rootfs=/host/root
+            - --collector.vmstat.fields=^(oom_kill|pgpg|pswp|pg.*fault|workingset_refault_file).*
             - --collector.filesystem.mount-points-exclude=^/(dev|proc|sys|var/lib/docker/.+|var/lib/kubelet/.+)($|/)
           ports:
             - containerPort: 9100
