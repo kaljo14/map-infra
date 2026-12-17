@@ -34,13 +34,15 @@ kubectl --context="$KUBE_CONTEXT" -n monitoring describe pods -l 'app in (promet
 ```
 
 For a reversible isolation test, record both Deployment replica counts and
-the `spec.suspend` state of the `flux-system` and `monitoring` Flux Kustomizations.
-Suspend the parent first, then the monitoring bundle, so reconciliation does
-not undo the temporary scale:
+list the Flux Kustomizations with `flux --context="$KUBE_CONTEXT" get kustomizations`.
+Record the suspension state of `monitoring` and the parent `flux-system` if it
+exists. Suspend the parent first when present and active, then suspend the
+monitoring bundle if active, so reconciliation does not undo the temporary
+scale:
 
 ```bash
-flux --context="$KUBE_CONTEXT" suspend kustomization flux-system
-flux --context="$KUBE_CONTEXT" suspend kustomization monitoring
+flux --context="$KUBE_CONTEXT" suspend kustomization flux-system  # Only when present and active.
+flux --context="$KUBE_CONTEXT" suspend kustomization monitoring   # Only when active.
 kubectl --context="$KUBE_CONTEXT" -n monitoring scale deployment grafana --replicas=0
 ```
 
