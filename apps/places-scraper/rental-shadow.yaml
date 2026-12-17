@@ -34,7 +34,7 @@ spec:
               type: RuntimeDefault
           containers:
             - name: compare
-              image: kaljo14/places-scraper:shadow-20261216@sha256:44111f1e3db1ef15ac7c7b1263eb189a6c9781f3d83dd2587bb4e7af2bfd4f7c
+              image: kaljo14/places-scraper:shadow-117382b@sha256:dc7e712ab7b6a2c23f29f9953794a67e66a31b54a01baa09c1c757522dfeffa4
               args: ["--source", "address"]
               env:
                 - name: SHADOW_DATABASE_URL
