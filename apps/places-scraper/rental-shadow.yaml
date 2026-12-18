@@ -4,10 +4,10 @@ metadata:
   name: rental-shadow
   namespace: lonctus
   annotations:
-    monitoring.lonctus.com/schedule-since: '2026-12-16T21:35:36+00:00'
+    monitoring.lonctus.com/schedule-since: '2026-12-18T13:55:38+00:00'
 spec:
-  # Seven-day Address.bg comparison pilot. Never publishes or sends alerts.
-  schedule: "0 8,10,12,14,16,18,20 * * *"
+  # Keep the existing job identity for monitoring and RBAC.
+  schedule: "0 9,12,15 * * 1-5"
   timeZone: Europe/Sofia
   concurrencyPolicy: Forbid
   startingDeadlineSeconds: 180
@@ -33,14 +33,16 @@ spec:
             seccompProfile:
               type: RuntimeDefault
           containers:
-            - name: compare
-              image: kaljo14/places-scraper:shadow-117382b@sha256:dc7e712ab7b6a2c23f29f9953794a67e66a31b54a01baa09c1c757522dfeffa4
-              args: ["--source", "address"]
+            - &publisher
+              name: address
+              image: kaljo14/places-scraper:rentals-007dee1@sha256:f090cf24dce3d1c24e1d0e99dcdbd5b40846d83b8e20055c67f5264a761eda7e
+              command: ["/ingest", "collect", "--live", "--publish", "--apply", "--source"]
+              args: ["address"]
               env:
-                - name: SHADOW_DATABASE_URL
+                - name: RENTAL_PUBLISH_URL
                   valueFrom:
                     secretKeyRef:
-                      name: rental-shadow
+                      name: rental-publisher
                       key: url
               securityContext:
                 readOnlyRootFilesystem: true
@@ -54,3 +56,9 @@ spec:
                 limits:
                   cpu: 200m
                   memory: 160Mi
+            - <<: *publisher
+              name: bgproperties
+              args: ["bgproperties"]
+            - <<: *publisher
+              name: home2u
+              args: ["home2u"]

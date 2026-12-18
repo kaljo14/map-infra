@@ -1326,7 +1326,7 @@ data:
     {
       "uid": "rental-scrapes",
       "title": "Rental Scrapes",
-      "description": "Address.bg comparisons at 08:00–20:00 every two hours in Europe/Sofia. Changes are measured against the published snapshot.",
+      "description": "All three rental portals publish at 09:00, 12:00 and 15:00 on Sofia weekdays. Counts sum listings across portals.",
       "timezone": "Europe/Sofia",
       "schemaVersion": 39,
       "version": 1,
@@ -1856,7 +1856,7 @@ data:
         },
         {
           "id": 15,
-          "title": "Listing counts by comparison",
+          "title": "Listing counts by scan",
           "type": "timeseries",
           "gridPos": {
             "x": 0,
@@ -1951,7 +1951,7 @@ data:
             "defaults": {},
             "overrides": []
           },
-          "description": "Each line holds its value until the next successful read-only comparison. Missing offers are not automatically withdrawn."
+          "description": "Counts reflect the last successful scan. Withdrawal requires three complete misses across at least 24 hours."
         },
         {
           "id": 16,

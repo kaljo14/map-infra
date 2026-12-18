@@ -13,20 +13,20 @@ data:
             labels:
               severity: warning
             annotations:
-              summary: "The latest Address.bg comparison failed"
+              summary: "The latest rental scan failed"
           - alert: RentalScrapeMissed
             expr: rental_scrape_schedule_missed == 1
             labels:
               severity: warning
             annotations:
-              summary: "A daytime Address.bg comparison did not start"
+              summary: "A daytime rental scan did not start"
           - alert: RentalScrapeMonitoringUnavailable
             expr: up{job="rental-monitor"} == 0 or rental_scrape_summary_available == 0
             for: 3m
             labels:
               severity: warning
             annotations:
-              summary: "Address.bg comparison telemetry is unavailable"
+              summary: "rental scan telemetry is unavailable"
       - name: postgres-backups
         rules:
           - alert: PostgresBackupOverdue

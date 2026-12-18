@@ -30,28 +30,35 @@ def timestamp(value):
 def completed_summary(job_name, job_uid):
     query = urlencode({"labelSelector": f"batch.kubernetes.io/controller-uid={job_uid}"})
     pods = json.loads(api(f"/api/v1/namespaces/lonctus/pods?{query}"))["items"]
-    pod = next(p["metadata"]["name"] for p in pods if p["status"]["phase"] == "Succeeded")
-    output = api(f"/api/v1/namespaces/lonctus/pods/{pod}/log?container=compare&tailLines=12")
+    pod = next(p for p in pods if p["status"]["phase"] == "Succeeded")
+    summaries = [container_summary(pod["metadata"]["name"], c["name"])
+                 for c in pod["spec"]["containers"]]
+    return {key: sum(row[key] for row in summaries) for key in COUNTS}
+
+
+def container_summary(pod, container):
+    output = api(f"/api/v1/namespaces/lonctus/pods/{pod}/log?container={container}&tailLines=12")
     for line in reversed(output.splitlines()):
         if not line.startswith(b"{"):
             continue
         result = json.loads(line)
-        if result.get("status") == "preview" and result.get("compared") and all(
+        if result.get("status") in ("preview", "complete") and result.get("compared") and all(
             type(result.get(key)) is int and result[key] >= 0 for key in COUNTS
         ):
             return result
-    raise ValueError(f"No comparison summary for {job_name}")
+    raise ValueError(f"No summary for {pod}/{container}")
 
 
 def missed_slot(cron):
     spec = cron["spec"]
     if spec.get("suspend"):
         return False
-    minute, hours, *_ = spec["schedule"].split()
+    minute, hours, _, _, weekdays = spec["schedule"].split()
     now = datetime.now(ZoneInfo(spec["timeZone"]))
     slots = [
         (now - timedelta(days=offset)).replace(hour=int(hour), minute=int(minute), second=0, microsecond=0)
-        for offset in (0, 1)
+        for offset in range(8)
+        if weekdays == "*" or (now - timedelta(days=offset)).weekday() < 5
         for hour in hours.split(",")
     ]
     cutoff = now.timestamp() - spec["startingDeadlineSeconds"]
@@ -97,7 +104,7 @@ def metrics():
         else:
             values["summary_available"] = 1
             values.update({f"listings_{key}": result[key] for key in COUNTS})
-    return "".join(f'rental_scrape_{key}{{source="address"}} {value}\n' for key, value in values.items())
+    return "".join(f'rental_scrape_{key}{{source="all"}} {value}\n' for key, value in values.items())
 
 
 class Handler(BaseHTTPRequestHandler):
