@@ -35,7 +35,7 @@ spec:
           containers:
             - &publisher
               name: address
-              image: kaljo14/places-scraper:rentals-007dee1@sha256:f090cf24dce3d1c24e1d0e99dcdbd5b40846d83b8e20055c67f5264a761eda7e
+              image: kaljo14/places-scraper:rentals-b7fa402@sha256:2aadd5512b27f1742a95574658fa67a7f13ca29b2d8fdb7da3dfa8012f13cb06
               command: ["/ingest", "collect", "--live", "--publish", "--apply", "--source"]
               args: ["address"]
               env:
