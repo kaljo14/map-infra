@@ -1,6 +1,59 @@
 # PostgreSQL, PostGIS and Cloudflare R2 backups
 
-## Current state and activation order
+## Serving database on 18 December 2026
+
+**Protect database-restore/postgres-restore-0 and its PVC.** This is the live
+GeoPulse and Martin database. Never apply the recovery manifests over it.
+The Bitnami server in database has no geopulse database. Snapshots tagged
+postgres on host lonctus-production cannot be assumed to contain map data.
+
+Use restic host `lonctus-geopulse`, tag `postgres`, and the explicit snapshot ID.
+Keep the Pi schedule suspended until load testing demonstrates adequate headroom.
+The first on-node attempt caused severe pressure and several pod restarts.
+The postgres-backups Flux Kustomization was also suspended at inventory time.
+Check its state and source revision before reconciling. Never resume against stale Git.
+
+From a trusted Mac with Docker Desktop, kubectl, jq and access to the Pi, run
+one operation at a time from the repository root. The backup uses the configured
+retention policy. The rehearsal creates an isolated socket-only database with
+a new Docker volume and removes both on exit.
+
+```bash
+bash backup/offload.sh raspberry-pi
+bash backup/rehearse.sh raspberry-pi SNAPSHOT_ID
+```
+
+Compare the rental, places and population counts to the source. Inspect the
+migration version and nonempty Sofia tile. Also test authenticated HTTP requests
+and sign-in in staging before routing any traffic to a replacement. Preserve
+R2 credentials and the restic password independently of the cluster.
+
+### Rehearsal record for 18 December 2026
+
+Snapshot `3319bb3c` was saved at 07:26 UTC. The Mac used a loopback-only
+kubectl tunnel and the pinned backup image, retaining all prior snapshots.
+The R2 archive was 974.36 MiB before restic compression. A full restic read
+passed for all 13 referenced packs. Six additional files were reported after
+the interrupted attempt. No manual pruning was performed. Snapshot `822fb658`
+covers the older server only.
+
+The isolated restore took 57 seconds including download and SQL checks on
+this Mac. Both postgres and geopulse restored with roles and grants. Schema
+51 was clean, PostGIS was 3.6.4 and the geopulse role could read the data.
+Counts matched the Pi with 50 active Address.bg and 14 Bulgarian Properties
+offers, 43 pins, 2,714 places and 112,883 population cells. A PostGIS query
+generated a 28,792-byte places tile at 10/578/377. The disposable container
+and volumes were removed. This measures a database drill only. Sign-in,
+HTTP API and Martin checks against a replacement stack remain outstanding.
+
+During the Pi attempt, memory and I/O pressure rose, the API timed out and
+several workloads restarted. The backup was cancelled. After the pod exited,
+the sole repository lock was verified to belong to that pod and cleared.
+All running pods recovered readiness. The Mac transfer also produced transient
+pressure. Measure headroom before automating either path. There is no
+guaranteed recovery point interval until recurring backups are operating.
+
+## Historical Bitnami inventory and initial activation order
 
 The production information below was supplied from the **Raspberry Pi**, not the
 developer machine's kubeconfig:
@@ -104,9 +157,16 @@ kubectl --context="$KUBE_CONTEXT" -n database create secret generic postgres-bac
   --from-env-file="$HOME/.config/map-infra/postgres-private/r2.env"
 ```
 
-The database password is already referenced from `postgres-auth-secret`; do not
-rotate or recreate it. The backup account is the existing `postgres` superuser so
-all databases, owners, grants, and role password hashes can be captured.
+For the serving database, synchronize the admin password on initial setup
+and after rotation. Only run this after verifying the source Secret belongs
+to the serving server. Never print the decoded value.
+
+```bash
+set -o pipefail
+kubectl --context="$KUBE_CONTEXT" -n database-restore get secret postgres-restore-auth -o json |
+  jq -e '{apiVersion:"v1",kind:"Secret",metadata:{name:"geopulse-backup-auth"},data:{password:.data.password}}' |
+  kubectl --context="$KUBE_CONTEXT" -n database apply --server-side -f -
+```
 
 ## 3. Publish images and deploy the suspended backup configuration
 
@@ -181,9 +241,16 @@ to the destination's default tablespace.
 
 ## 5. Restore rehearsal or disaster recovery
 
-The default recovery target is a **new server and new volume**. Never mount the
-Bitnami production PVC into the official PostgreSQL recovery image: directory
-layouts and startup conventions differ.
+For drills use the Mac procedure above. For disaster recovery use a **new
+cluster** with a new volume. Do not mount the production PVC. The source now
+contains role restore_admin, so use a unique bootstrap superuser such as
+recovery_admin. In an isolated checkout change restore_admin in the recovery
+server manifest including probes before first initialization. Check the target
+context and stop if a database-restore namespace already exists.
+
+Prepare the backup client and R2 Secret in database on the new cluster.
+Create the target password in both namespaces. Use a private, new password
+file and preserve it in the recovery vault.
 
 Generate a bootstrap password into a private file; create a Secret in both
 namespaces (the server needs it in `database-restore`, the client in `database`):
@@ -200,11 +267,6 @@ kubectl --context="$KUBE_CONTEXT" apply -k operations/postgres-restore
 kubectl --context="$KUBE_CONTEXT" -n database-restore rollout status statefulset/postgres-restore
 ```
 
-If the namespace or Secrets already exist, inspect them before reusing them; do not
-regenerate a password for a server whose volume was already initialized. The
-bootstrap username is `restore_admin`, which must not exist in the source backup.
-The NetworkPolicy allows only backup Pods in `database` to connect to this server.
-
 Select a snapshot from `OPERATION=snapshots`, then create a restore Job:
 
 ```bash
@@ -217,7 +279,7 @@ kubectl --context="$KUBE_CONTEXT" -n database create job "$PG_JOB" \
     .spec.template.spec.containers[0].args =
       ["restore","--snapshot",$snapshot,"--confirm-target",$host] |
     .spec.template.spec.containers[0].env = [
-      {name:"PGHOST",value:$host}, {name:"PGUSER",value:"restore_admin"},
+      {name:"PGHOST",value:$host}, {name:"PGUSER",value:"recovery_admin"},
       {name:"PGDATABASE",value:"postgres"},
       {name:"PGPASSWORD",valueFrom:{secretKeyRef:{name:"postgres-restore-auth",key:"password"}}}
     ]' |
@@ -239,7 +301,7 @@ Verify spatial libraries and data using the recovery Pod's local socket:
 
 ```bash
 kubectl --context="$KUBE_CONTEXT" -n database-restore exec postgres-restore-0 -- \
-  psql -X -U restore_admin -d geopulse -v ON_ERROR_STOP=1 \
+  psql -X -U recovery_admin -d geopulse -v ON_ERROR_STOP=1 \
   -c 'SELECT postgis_full_version();' \
   -c 'SELECT extname, extversion FROM pg_extension ORDER BY extname;'
 ```
@@ -250,15 +312,10 @@ snapshot ID, elapsed recovery time and results. Do this monthly and before upgra
 Check the `places_scraper` and `keycloak` databases too. Logical consistency alone
 does not prove application correctness.
 
-When finished with a disposable drill, remove **only** its resources. This deletes
-the drill's recovered data; inspect the exact namespace/PVC before executing:
-
-```bash
-kubectl --context="$KUBE_CONTEXT" -n database-restore delete statefulset postgres-restore
-kubectl --context="$KUBE_CONTEXT" -n database-restore delete pvc data-postgres-restore-0
-kubectl --context="$KUBE_CONTEXT" delete namespace database-restore
-kubectl --context="$KUBE_CONTEXT" -n database delete secret postgres-restore-auth
-```
+After cutover, update PGUSER and the backup credential to the replacement
+administrator and select a different unused bootstrap role for future drills.
+The original restore_admin password hash is restored from roles.sql and may
+differ from the new bootstrap password. Verify a new backup before resuming.
 
 In a complete cluster loss, recreate Kubernetes, namespaces, runtime Secrets and
 the backup client CronJob configuration from Git/password-manager records. Use
@@ -269,7 +326,7 @@ your restic encryption password. Preserve those separately offsite.
 
 ## 6. Enable nightly backups and monitoring
 
-After a successful R2 backup and restore rehearsal, change `spec.suspend` to
+After a successful R2 backup, restore rehearsal and safe Pi load test, change `spec.suspend` to
 `false` in `infrastructure/database/backups/cronjob.yaml` and merge. Schedule:
 **02:15 UTC every day** (04:15 Sofia winter / 05:15 summer). The maximum duration
 is four hours, overlapping scheduled runs are forbidden, and missed starts older
