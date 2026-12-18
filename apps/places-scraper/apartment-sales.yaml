@@ -1,0 +1,61 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: apartment-sales
+  namespace: lonctus
+spec:
+  schedule: "20 */3 * * *"
+  timeZone: Etc/UTC
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 180
+  successfulJobsHistoryLimit: 4
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    metadata:
+      labels:
+        app: apartment-sales
+    spec:
+      backoffLimit: 0
+      activeDeadlineSeconds: 5700
+      template:
+        metadata:
+          labels:
+            app: apartment-sales
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65532
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - &publisher
+              name: address
+              image: kaljo14/places-scraper:sales-616a4da@sha256:24efa68ceb17fefa8c41807eb810f131228a4037d980f85892d651aa68443d83
+              command: ["/ingest", "collect", "--live", "--publish", "--apply", "--source"]
+              args: ["address_sale"]
+              env:
+                - name: RENTAL_PUBLISH_URL
+                  valueFrom:
+                    secretKeyRef:
+                      name: rental-publisher
+                      key: url
+              securityContext:
+                readOnlyRootFilesystem: true
+                allowPrivilegeEscalation: false
+                capabilities:
+                  drop: ["ALL"]
+              resources:
+                requests:
+                  cpu: 20m
+                  memory: 48Mi
+                limits:
+                  cpu: 200m
+                  memory: 256Mi
+            - <<: *publisher
+              name: bgproperties
+              args: ["bgproperties_sale"]
+            - <<: *publisher
+              name: home2u
+              args: ["home2u_sale"]

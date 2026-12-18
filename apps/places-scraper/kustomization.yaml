@@ -7,3 +7,4 @@ resources:
   - envoy-config.yaml
   - rental-shadow.yaml
   - rental-monitor-rbac.yaml
+  - apartment-sales.yaml
