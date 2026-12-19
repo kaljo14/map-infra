@@ -8,3 +8,4 @@ resources:
   - rental-shadow.yaml
   - rental-monitor-rbac.yaml
   - apartment-sales.yaml
+  - imot.yaml

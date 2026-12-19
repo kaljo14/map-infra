@@ -1,0 +1,109 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: imot-sales
+  namespace: lonctus
+spec:
+  schedule: "20 2-23/3 * * *"
+  timeZone: Etc/UTC
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 180
+  successfulJobsHistoryLimit: 4
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    metadata:
+      labels:
+        app: imot-sales
+    spec:
+      backoffLimit: 0
+      activeDeadlineSeconds: 5700
+      template:
+        metadata:
+          labels:
+            app: imot-sales
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65532
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: imot
+              image: kaljo14/places-scraper:collect-bfe766a@sha256:9ae3481d5a97b541a84d1a031e97fb04ffe8d53e0f117e546a5fbca06f098271
+              command: ["/ingest", "collect", "--live", "--publish", "--apply", "--source"]
+              args: ["imot_sale"]
+              env:
+                - name: RENTAL_PUBLISH_URL
+                  valueFrom:
+                    secretKeyRef:
+                      name: rental-publisher
+                      key: url
+              securityContext:
+                readOnlyRootFilesystem: true
+                allowPrivilegeEscalation: false
+                capabilities:
+                  drop: ["ALL"]
+              resources:
+                requests:
+                  cpu: 50m
+                  memory: 96Mi
+                limits:
+                  cpu: 500m
+                  memory: 512Mi
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: imot-rentals
+  namespace: lonctus
+spec:
+  schedule: "0 9,12,15 * * 1-5"
+  timeZone: Europe/Sofia
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 180
+  successfulJobsHistoryLimit: 4
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    metadata:
+      labels:
+        app: imot-rentals
+    spec:
+      backoffLimit: 0
+      activeDeadlineSeconds: 5700
+      template:
+        metadata:
+          labels:
+            app: imot-rentals
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65532
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: imot
+              image: kaljo14/places-scraper:collect-bfe766a@sha256:9ae3481d5a97b541a84d1a031e97fb04ffe8d53e0f117e546a5fbca06f098271
+              command: ["/ingest", "collect", "--live", "--publish", "--apply", "--source"]
+              args: ["imot"]
+              env:
+                - name: RENTAL_PUBLISH_URL
+                  valueFrom:
+                    secretKeyRef:
+                      name: rental-publisher
+                      key: url
+              securityContext:
+                readOnlyRootFilesystem: true
+                allowPrivilegeEscalation: false
+                capabilities:
+                  drop: ["ALL"]
+              resources:
+                requests:
+                  cpu: 50m
+                  memory: 96Mi
+                limits:
+                  cpu: 500m
+                  memory: 512Mi
