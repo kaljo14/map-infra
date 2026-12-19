@@ -36,6 +36,15 @@ spec:
           containers:
             - name: backup
               image: ghcr.io/kaljo14/map-infra-postgres-backup:sha-5053bfa5614b7490d5d994e1f58b55dd1caa3dfa@sha256:b4c182b61a318c1dcc4f7e3f476d8799b1af20439b0aa35a6c49741fee860547
+              command:
+                - bash
+                - -ec
+                - |
+                  if [[ "$1" == backup ]]; then
+                    psql -X -w -v ON_ERROR_STOP=1 -d geopulse -c 'SELECT 1 FROM public.offers LIMIT 1'
+                  fi
+                  exec bash /opt/backup/backup.sh "$@"
+                - backup-entrypoint
               args: [backup]
               envFrom:
                 - configMapRef:

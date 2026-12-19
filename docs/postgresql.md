@@ -1,5 +1,54 @@
 # PostgreSQL, PostGIS and Cloudflare R2 backups
 
+## Backup and recovery on the Pi
+
+As of 19 December 2026, GeoPulse is on `database/postgres-postgresql-0`.
+Use the current settings for `lonctus-geopulse` and an explicit snapshot ID.
+Keep the Pi schedule suspended until load testing demonstrates adequate headroom.
+Check the Flux source revision and suspension status before reconciling.
+The offload script uploads a backup and applies the configured retention policy.
+
+From a trusted Mac with Docker Desktop, kubectl, jq and access to the Pi, run
+one operation at a time from the repository root. The backup uses the configured
+retention policy. The rehearsal creates an isolated socket-only database with
+a new Docker volume and removes both on exit.
+
+```bash
+bash backup/offload.sh raspberry-pi
+bash backup/rehearse.sh raspberry-pi SNAPSHOT_ID
+```
+
+Compare the rental, places and population counts to the source. Inspect the
+migration version and nonempty Sofia tile. Also test authenticated HTTP requests
+and sign-in in staging before routing any traffic to a replacement. Preserve
+R2 credentials and the restic password independently of the cluster.
+
+### Rehearsal record for 18 December 2026
+
+This drill used the former restore server and restic host `lonctus-geopulse`.
+Snapshot `3319bb3c` was saved at 07:26 UTC. The Mac used a loopback-only
+kubectl tunnel and the pinned backup image, retaining all prior snapshots.
+The R2 archive was 974.36 MiB before restic compression. A full restic read
+passed for all 13 referenced packs. Six additional files were reported after
+the interrupted attempt. No manual pruning was performed. Snapshot `822fb658`
+covers the older server only.
+
+The isolated restore took 57 seconds including download and SQL checks on
+this Mac. Both postgres and geopulse restored with roles and grants. Schema
+51 was clean, PostGIS was 3.6.4 and the geopulse role could read the data.
+Counts matched the Pi with 50 active Address.bg and 14 Bulgarian Properties
+offers, 43 pins, 2,714 places and 112,883 population cells. A PostGIS query
+generated a 28,792-byte places tile at 10/578/377. The disposable container
+and volumes were removed. This measures a database drill only. Sign-in,
+HTTP API and Martin checks against a replacement stack remain outstanding.
+
+During the Pi attempt, memory and I/O pressure rose, the API timed out and
+several workloads restarted. The backup was cancelled. After the pod exited,
+the sole repository lock was verified to belong to that pod and cleared.
+All running pods recovered readiness. The Mac transfer also produced transient
+pressure. Measure headroom before automating either path. There is no
+guaranteed recovery point interval until recurring backups are operating.
+
 ## Current state and activation order
 
 The production information below was supplied from the **Raspberry Pi**, not the
