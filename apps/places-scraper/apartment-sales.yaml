@@ -32,7 +32,7 @@ spec:
           containers:
             - &publisher
               name: address
-              image: kaljo14/places-scraper:sales-616a4da@sha256:24efa68ceb17fefa8c41807eb810f131228a4037d980f85892d651aa68443d83
+              image: kaljo14/places-scraper:collect-ae607ad@sha256:b33974fd5818f61371a7fb9497cbc624e90033fef1260049afeb9b9546fb08e2
               command: ["/ingest", "collect", "--live", "--publish", "--apply", "--source"]
               args: ["address_sale"]
               env:
