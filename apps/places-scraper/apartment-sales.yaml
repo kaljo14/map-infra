@@ -29,14 +29,24 @@ spec:
             runAsUser: 65532
             seccompProfile:
               type: RuntimeDefault
+          volumes:
+            - name: checkpoints
+              emptyDir:
+                sizeLimit: 128Mi
           containers:
             - &publisher
               name: address
               image: kaljo14/places-scraper:collect-ae607ad@sha256:b33974fd5818f61371a7fb9497cbc624e90033fef1260049afeb9b9546fb08e2
               command: ["/ingest", "collect", "--live", "--publish", "--apply", "--source"]
               args: ["address_sale"]
+              volumeMounts:
+                - name: checkpoints
+                  mountPath: /checkpoints
               env:
-                - name: RENTAL_PUBLISH_URL
+                - name: SALES_CHECKPOINT_DIR
+                  value: /checkpoints
+                - &publisherDatabase
+                  name: RENTAL_PUBLISH_URL
                   valueFrom:
                     secretKeyRef:
                       name: rental-publisher
@@ -55,7 +65,11 @@ spec:
                   memory: 256Mi
             - <<: *publisher
               name: bgproperties
+              volumeMounts: []
+              env: [*publisherDatabase]
               args: ["bgproperties_sale"]
             - <<: *publisher
               name: home2u
+              volumeMounts: []
+              env: [*publisherDatabase]
               args: ["home2u_sale"]
