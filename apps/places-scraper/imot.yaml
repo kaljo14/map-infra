@@ -29,12 +29,21 @@ spec:
             runAsUser: 65532
             seccompProfile:
               type: RuntimeDefault
+          volumes:
+            - name: checkpoints
+              emptyDir:
+                sizeLimit: 128Mi
           containers:
             - name: imot
-              image: kaljo14/places-scraper:collect-bfe766a@sha256:9ae3481d5a97b541a84d1a031e97fb04ffe8d53e0f117e546a5fbca06f098271
+              image: kaljo14/places-scraper:collect-8f70259@sha256:de5eb53357ad41df438102879707540cef2193a800c631b7a1d42b92c9886057
               command: ["/ingest", "collect", "--live", "--publish", "--apply", "--source"]
               args: ["imot_sale"]
+              volumeMounts:
+                - name: checkpoints
+                  mountPath: /checkpoints
               env:
+                - name: SALES_CHECKPOINT_DIR
+                  value: /checkpoints
                 - name: RENTAL_PUBLISH_URL
                   valueFrom:
                     secretKeyRef:
