@@ -9,3 +9,4 @@ resources:
   - rental-monitor-rbac.yaml
   - apartment-sales.yaml
   - imot.yaml
+  - oblast-sales.yaml

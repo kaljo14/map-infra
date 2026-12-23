@@ -1,0 +1,128 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: oblast-sales
+  namespace: lonctus
+spec:
+  schedule: "5 2-23/6 * * *"
+  timeZone: Etc/UTC
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 180
+  successfulJobsHistoryLimit: 4
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    metadata:
+      labels:
+        app: oblast-sales
+    spec:
+      backoffLimit: 0
+      activeDeadlineSeconds: 5700
+      template:
+        metadata:
+          labels:
+            app: oblast-sales
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65532
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - &publisher
+              name: address
+              image: kaljo14/places-scraper:collect-018cc1f@sha256:ccefe75ebd9eb98c4394c2ee6cd8b2df5420191c1a30b9b6b9ebc2ff688c8d66
+              command: ["/ingest", "collect", "--live", "--publish", "--apply", "--source"]
+              args: ["address_oblast_sale"]
+              env:
+                - name: RENTAL_PUBLISH_URL
+                  valueFrom:
+                    secretKeyRef:
+                      name: rental-publisher
+                      key: url
+              securityContext:
+                readOnlyRootFilesystem: true
+                allowPrivilegeEscalation: false
+                capabilities:
+                  drop: ["ALL"]
+              resources:
+                requests:
+                  cpu: 20m
+                  memory: 48Mi
+                limits:
+                  cpu: 200m
+                  memory: 256Mi
+            - <<: *publisher
+              name: bgproperties
+              args: ["bgproperties_oblast_sale"]
+            - <<: *publisher
+              name: home2u
+              args: ["home2u_oblast_sale"]
+            - <<: *publisher
+              name: imoti
+              args: ["imoti_oblast_sale"]
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: imot-oblast-sales
+  namespace: lonctus
+spec:
+  schedule: "5 1-23/6 * * *"
+  timeZone: Etc/UTC
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 180
+  successfulJobsHistoryLimit: 4
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    metadata:
+      labels:
+        app: imot-oblast-sales
+    spec:
+      backoffLimit: 0
+      activeDeadlineSeconds: 5700
+      template:
+        metadata:
+          labels:
+            app: imot-oblast-sales
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65532
+            seccompProfile:
+              type: RuntimeDefault
+          volumes:
+            - name: checkpoints
+              emptyDir:
+                sizeLimit: 128Mi
+          containers:
+            - name: imot
+              image: kaljo14/places-scraper:collect-018cc1f@sha256:ccefe75ebd9eb98c4394c2ee6cd8b2df5420191c1a30b9b6b9ebc2ff688c8d66
+              command: ["/ingest", "collect", "--live", "--publish", "--apply", "--source"]
+              args: ["imot_oblast_sale"]
+              volumeMounts:
+                - name: checkpoints
+                  mountPath: /checkpoints
+              env:
+                - name: SALES_CHECKPOINT_DIR
+                  value: /checkpoints
+                - name: RENTAL_PUBLISH_URL
+                  valueFrom:
+                    secretKeyRef:
+                      name: rental-publisher
+                      key: url
+              securityContext:
+                readOnlyRootFilesystem: true
+                allowPrivilegeEscalation: false
+                capabilities:
+                  drop: ["ALL"]
+              resources:
+                requests:
+                  cpu: 50m
+                  memory: 96Mi
+                limits:
+                  cpu: 500m
+                  memory: 512Mi
