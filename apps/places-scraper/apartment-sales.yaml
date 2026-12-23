@@ -36,7 +36,7 @@ spec:
           containers:
             - &publisher
               name: address
-              image: kaljo14/places-scraper:collect-3065b41@sha256:d9897958c100a4af31579925e531f4e2da94aeeac4daae7d319b2f00e441d974
+              image: kaljo14/places-scraper:collect-b9c1345@sha256:1edf131c66622e1d109de60ea10caaf54d656a3498e6165302c89305b5ba0a3b
               command: ["/ingest", "collect", "--live", "--publish", "--apply", "--source"]
               args: ["address_sale"]
               volumeMounts:
@@ -65,13 +65,16 @@ spec:
                   memory: 256Mi
             - <<: *publisher
               name: bgproperties
-              image: kaljo14/places-scraper:collect-8f70259@sha256:de5eb53357ad41df438102879707540cef2193a800c631b7a1d42b92c9886057
               volumeMounts: []
               env: [*publisherDatabase]
               args: ["bgproperties_sale"]
             - <<: *publisher
               name: home2u
-              image: kaljo14/places-scraper:collect-8f70259@sha256:de5eb53357ad41df438102879707540cef2193a800c631b7a1d42b92c9886057
               volumeMounts: []
               env: [*publisherDatabase]
               args: ["home2u_sale"]
+            - <<: *publisher
+              name: imoti
+              volumeMounts: []
+              env: [*publisherDatabase]
+              args: ["imoti_sale"]
