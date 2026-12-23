@@ -46,7 +46,7 @@ spec:
               cpu: 200m
               memory: 256Mi
         - name: places-scraper
-          image: kaljo14/places-scraper:pi-497a6f3@sha256:d058a79399e109f12dd90386ed142ef9279ee8a17bb6398f853ea86b73c68570
+          image: kaljo14/places-scraper:pi-9fc959d@sha256:abc07c9f11eed438a6ed7b160e6fa1614cfca738b88401df3a8160052d9fe8dd
           ports:
             - name: app-port
               containerPort: 8080
@@ -62,6 +62,8 @@ spec:
               value: "8080"
             - name: GOMEMLIMIT
               value: 384MiB
+            - name: COLLECT_GALLERIES
+              value: "1"
             - name: CADASTRE_ENABLED
               value: "1"
             - name: POSTGRES_USER
