@@ -2,6 +2,22 @@
 
 ## Backup and recovery on the Pi
 
+### Capacity check · 23 December 2026
+
+During the Sofia cadastre import the production PostgreSQL directory reached
+3.3 GiB including 401 MiB of WAL. The current local-path volume requests
+3 GiB and uses a host filesystem with 184 GiB free at the time of the check.
+Before a restore, measure the current data directory and provision room for
+WAL, temporary files, indexes and growth. A replacement with a strict 3 GiB
+quota will be too small. Keep the existing volume intact.
+
+The pre-import schema 56 logical dump restored into an isolated PostgreSQL 18
+database created from template0 with PostGIS 3.6 available. The Sofia import
+then passed the building, unit and reference area checks there. That rehearsal
+excluded roles and grants. Take a new snapshot to include the active delivery.
+
+### Backup procedure
+
 As of 19 December 2026, GeoPulse is on `database/postgres-postgresql-0`.
 Use the current settings for `lonctus-geopulse` and an explicit snapshot ID.
 Keep the Pi schedule suspended until load testing demonstrates adequate headroom.
