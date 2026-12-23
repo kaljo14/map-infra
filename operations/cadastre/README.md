@@ -1,0 +1,5 @@
+# Rental overlay compatibility on the Pi
+
+On 23 December 2026 PostgreSQL 18 returned SQLSTATE XX000 for the MD5 expression in rental_inputs once the first active Sofia dataset was present. Affected rental viewports returned 503. The [repair](rental-fingerprint.sql) replaced the derived fingerprint with SHA-256 for the same evidence fields. It changed no reviews or source observations. The operation ran as the view owner on clean schema 56 with zero reviews, first on an isolated restore and then on production. All 81 rental_map rows returned 64-character fingerprints. The signed-in 1 km viewport returned 200.
+
+The repair is outside the numbered GeoPulse migrations. A fresh schema 56 database on a host without MD5 support needs the same fix before accepting reviews. Run the file as the rental_inputs owner using psql with ON_ERROR_STOP enabled. If reviews exist, preserve their evidence and plan a reviewed migration before changing the algorithm. A backup taken after the repair includes the updated view. The pre-import dump needs both the Sofia data and this repair.
