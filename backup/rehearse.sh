@@ -40,6 +40,24 @@ SET ROLE geopulse;
 SELECT source,lifecycle,count(*),count(location) AS pinned FROM offers GROUP BY 1,2 ORDER BY 1,2;
 SELECT count(*) AS places FROM places;
 SELECT count(*) AS population_cells FROM population_grid;
+-- Older snapshots may predate the picker. Require the precise delivery when
+-- the caller supplies one, without changing historical rehearsal behaviour.
+SQL
+if [[ -n "${EXPECTED_CADASTRE:-}" ]]; then
+  docker exec -i "$db" psql -X -v ON_ERROR_STOP=1 -U drill_admin -d geopulse \
+    -v delivery="$EXPECTED_CADASTRE" <<'SQL'
+SET ROLE geopulse;
+SELECT 1 / (EXISTS (SELECT FROM cadastre_current WHERE dataset_id=:'delivery'))::int AS active_delivery;
+SELECT count(*) AS buildings FROM cadastre_buildings JOIN cadastre_current USING (dataset_id);
+SELECT count(*) AS units FROM cadastre_units JOIN cadastre_current USING (dataset_id);
+SELECT 1 / (EXISTS (SELECT FROM cadastre_units JOIN cadastre_current USING (dataset_id)
+  WHERE building_id='68134.105.59.2' AND unit_id='68134.105.59.2.5'
+  AND floor='3' AND area=76.5))::int AS reference_unit;
+SELECT count(resolution) AS resolved_rows FROM rental_map;
+SQL
+fi
+docker exec -i "$db" psql -X -v ON_ERROR_STOP=1 -U drill_admin -d geopulse <<'SQL'
+SET ROLE geopulse;
 WITH tile AS (SELECT ST_TileEnvelope(10,578,377) AS bounds),
 features AS (SELECT ST_AsMVTGeom(ST_Transform(location,3857),bounds) AS geom
  FROM places,tile WHERE ST_Intersects(location,ST_Transform(bounds,4326)))

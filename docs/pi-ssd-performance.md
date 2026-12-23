@@ -8,6 +8,21 @@ consistent with memory reclaim driving repeated reads. It takes a comparable
 workload before and after each change to identify which services contribute.
 [Linux pressure stall accounting](https://docs.kernel.org/accounting/psi.html)
 
+## Production configuration on 23 December 2026
+
+The Pi uses 945 MiB of LZ4 ZRAM for host processes. The live kubepods.slice
+swap limit is zero until reboot. The kubelet NoSwap configuration is staged
+for the next K3s start. Verify both after the next planned reboot using the
+checks below. A two-minute trial of vm.page-cluster=0 showed no clear benefit,
+so the original value of 3 was restored.
+
+Prometheus drops apiserver, etcd and workqueue histogram buckets on the
+kubernetes-nodes job after scraping. Counts, sums and Envoy histograms remain.
+Compare scrape_samples_scraped with scrape_samples_post_metric_relabeling.
+NodeIOStalls and NodeMemoryStalls evaluate full-stall time over three minutes
+and fire after two minutes above 10% and 5% respectively. Check the Prometheus
+alerts page directly while Alertmanager is scaled to zero.
+
 ## Measure and isolate monitoring
 
 On the Pi, use the same test traffic and duration for each sample. Record

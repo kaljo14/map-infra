@@ -81,6 +81,12 @@ data:
 
       # Kubernetes node metrics
       - job_name: kubernetes-nodes
+        # K3s exposes control-plane histograms here as well as kubelet metrics.
+        # Keep counts and sums. Dashboard latency quantiles use the Envoy job.
+        metric_relabel_configs:
+          - source_labels: [__name__]
+            action: drop
+            regex: (apiserver|etcd|workqueue)_.+_bucket
         scheme: https
         tls_config:
           ca_file: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt

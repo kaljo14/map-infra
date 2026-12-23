@@ -69,6 +69,10 @@ backup() {
   mv "$manifest.tmp" "$manifest"
   restic_cmd backup "$root" --host "$backup_host" --tag "$backup_tag"
   restic_cmd check
+  if [[ "${BACKUP_KEEP_ALL:-0}" == 1 ]]; then
+    echo 'Backup uploaded and repository metadata checked. Retention skipped.'
+    return 0
+  fi
   local last="${KEEP_LAST:-7}" daily="${KEEP_DAILY:-7}" weekly="${KEEP_WEEKLY:-4}" monthly="${KEEP_MONTHLY:-3}"
   [[ "$last" =~ ^[1-9][0-9]*$ && "$daily" =~ ^[0-9]+$ && "$weekly" =~ ^[0-9]+$ && "$monthly" =~ ^[0-9]+$ ]] \
     || die 'Invalid retention counts'

@@ -14,7 +14,11 @@ quota will be too small. Keep the existing volume intact.
 The pre-import schema 56 logical dump restored into an isolated PostgreSQL 18
 database created from template0 with PostGIS 3.6 available. The Sofia import
 then passed the building, unit and reference area checks there. That rehearsal
-excluded roles and grants. Take a new snapshot to include the active delivery.
+excluded roles and grants. The subsequent encrypted R2 snapshot
+`dcec9675` (23 December 2026, 09:01 UTC) includes the active Sofia delivery.
+Its isolated restore took 84 seconds including roles and grants. Verified schema
+56, 162,542 buildings, 872,355 units, the reference unit, 81 resolved rental
+rows and a 28,792-byte PostGIS tile. This measures database recovery only.
 
 ### Backup procedure
 
@@ -22,16 +26,16 @@ As of 19 December 2026, GeoPulse is on `database/postgres-postgresql-0`.
 Use the current settings for `lonctus-geopulse` and an explicit snapshot ID.
 Keep the Pi schedule suspended until load testing demonstrates adequate headroom.
 Check the Flux source revision and suspension status before reconciling.
-The offload script uploads a backup and applies the configured retention policy.
+Backups are manual. No Mac schedule is configured.
 
 From a trusted Mac with Docker Desktop, kubectl, jq and access to the Pi, run
-one operation at a time from the repository root. The backup uses the configured
-retention policy. The rehearsal creates an isolated socket-only database with
+one operation at a time from the repository root. Use `--keep-all` to skip pruning. Omitting it
+applies the configured retention policy. The rehearsal creates an isolated socket-only database with
 a new Docker volume and removes both on exit.
 
 ```bash
-bash backup/offload.sh raspberry-pi
-bash backup/rehearse.sh raspberry-pi SNAPSHOT_ID
+bash backup/offload.sh raspberry-pi --keep-all
+EXPECTED_CADASTRE=sofia-68134-20261217 bash backup/rehearse.sh raspberry-pi SNAPSHOT_ID
 ```
 
 Compare the rental, places and population counts to the source. Inspect the

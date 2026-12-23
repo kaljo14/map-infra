@@ -149,6 +149,24 @@ data:
       # =============================================
       - name: node-health
         rules:
+          - alert: NodeIOStalls
+            expr: rate(node_pressure_io_stalled_seconds_total{job="node-exporter"}[3m]) > 0.10
+            for: 2m
+            labels:
+              severity: critical
+            annotations:
+              summary: "I/O stalls on {{ $labels.node }} exceed 10% of wall time"
+              description: "Check SSD read latency, overlapping imports and file-cache refaults. See docs/pi-ssd-performance.md."
+
+          - alert: NodeMemoryStalls
+            expr: rate(node_pressure_memory_stalled_seconds_total{job="node-exporter"}[3m]) > 0.05
+            for: 2m
+            labels:
+              severity: warning
+            annotations:
+              summary: "Memory stalls on {{ $labels.node }} exceed 5% of wall time"
+              description: "Check ZRAM use and memory reclaim before starting another job. See docs/pi-ssd-performance.md."
+
           - alert: HighDiskUsage
             expr: (1 - node_filesystem_avail_bytes{mountpoint="/"} / node_filesystem_size_bytes{mountpoint="/"}) > 0.85
             for: 5m

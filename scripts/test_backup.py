@@ -51,7 +51,7 @@ else:
 
 @unittest.skipUnless(shutil.which("jq"), "jq is required")
 class BackupTests(unittest.TestCase):
-    def run_backup(self, databases):
+    def run_backup(self, databases, keep_all=False):
         directory = tempfile.TemporaryDirectory()
         self.addCleanup(directory.cleanup)
         root = Path(directory.name)
@@ -62,11 +62,22 @@ class BackupTests(unittest.TestCase):
             stub.write_text(f"#!{sys.executable}\n" + STUB)
             stub.chmod(0o755)
         env = dict(os.environ, PATH=f"{bindir}:{os.environ['PATH']}",
+                   BACKUP_KEEP_ALL="1" if keep_all else "0",
                    BACKUP_WORK_DIR=str(root / "work"), TEST_DATABASES=json.dumps(databases),
                    TEST_EXPORT=str(root / "export"), TEST_CALLS=str(root / "calls"))
         result = subprocess.run(["bash", str(SCRIPT), "backup"], env=env,
                                 capture_output=True, text=True)
         return result, root
+
+    def test_keep_all_checks_upload_without_pruning(self):
+        for keep_all in (True, False):
+            with self.subTest(keep_all=keep_all):
+                result, root = self.run_backup([dict(oid="5", name="postgres", connect=True)], keep_all)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                calls = [json.loads(line) for line in (root / "calls").read_text().splitlines()]
+                self.assertTrue(any("backup" in cmd for cmd in calls))
+                self.assertTrue(any("check" in cmd for cmd in calls))
+                self.assertEqual(any("forget" in cmd for cmd in calls), not keep_all)
 
     def test_database_oid_json_types_and_names(self):
         # oid is a string in PostgreSQL's JSON output; accept numeric fixtures too.
