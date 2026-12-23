@@ -95,7 +95,7 @@ spec:
               type: RuntimeDefault
           containers:
             - name: imot
-              image: kaljo14/places-scraper:collect-bfe766a@sha256:9ae3481d5a97b541a84d1a031e97fb04ffe8d53e0f117e546a5fbca06f098271
+              image: kaljo14/places-scraper:collect-3065b41@sha256:d9897958c100a4af31579925e531f4e2da94aeeac4daae7d319b2f00e441d974
               command: ["/ingest", "collect", "--live", "--publish", "--apply", "--source"]
               args: ["imot"]
               env:
