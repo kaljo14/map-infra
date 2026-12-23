@@ -36,7 +36,7 @@ spec:
           containers:
             - &publisher
               name: address
-              image: kaljo14/places-scraper:collect-b9c1345@sha256:1edf131c66622e1d109de60ea10caaf54d656a3498e6165302c89305b5ba0a3b
+              image: kaljo14/places-scraper:collect-497a6f3@sha256:d4d72425d4d8bd5ca129ff8b7e82d1e282af579471488f588054a53116084066
               command: ["/ingest", "collect", "--live", "--publish", "--apply", "--source"]
               args: ["address_sale"]
               volumeMounts:
