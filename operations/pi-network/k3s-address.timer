@@ -1,0 +1,9 @@
+[Unit]
+Description=Check K3s Ethernet address every minute
+
+[Timer]
+OnBootSec=90s
+OnUnitInactiveSec=60s
+
+[Install]
+WantedBy=timers.target

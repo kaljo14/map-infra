@@ -1,0 +1,7 @@
+[Unit]
+Description=Check for a stable change to the Pi Ethernet address
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/k3s-address check

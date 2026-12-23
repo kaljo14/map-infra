@@ -1,0 +1,27 @@
+#!/bin/sh
+# Single-node K3s on Ethernet. Leave containerd and the running pods alone.
+set -eu
+state=/run/k3s-ethernet-ip
+address() {
+    ip -4 route show default dev eth0 | awk '/^default/ {found=1} END {exit !found}' || return 1
+    ip -4 -o addr show dev eth0 scope global | awk 'NR==1 {split($4,a,"/");print a[1]}'
+}
+current=$(address) || exit 0
+[ -n "$current" ] || exit 0
+case "${1:-}" in
+    record)
+        printf '%s\n' "$current" > "$state"
+        ;;
+    check)
+        systemctl is-active --quiet k3s.service || exit 0
+        previous=$(cat "$state" 2>/dev/null || true)
+        [ "$previous" != "$current" ] || exit 0
+        sleep 15
+        [ "$(address)" = "$current" ] || exit 0
+        systemctl is-active --quiet k3s.service || exit 0
+        [ "$(cat "$state" 2>/dev/null || true)" = "$previous" ] || exit 0
+        echo "Ethernet IPv4 changed from ${previous:-unknown} to $current. Restarting K3s for address detection."
+        systemctl try-restart --no-block k3s.service
+        ;;
+    *) exit 2 ;;
+esac
