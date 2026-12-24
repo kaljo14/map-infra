@@ -32,7 +32,7 @@ spec:
           containers:
             - &publisher
               name: address
-              image: kaljo14/places-scraper:collect-62f73a5@sha256:39cc48f0df15cb30a920efad3d46a06e7dab843287ab3e24fa62c94570fedc5d
+              image: kaljo14/places-scraper:collect-4a2e42e@sha256:c5964ed1ec752837e2777e354c02d2d2a6e19309c3ba739084808e345948e757
               command: ["/ingest", "collect", "--live", "--publish", "--apply", "--source"]
               args: ["address_oblast_sale"]
               env:
@@ -100,7 +100,7 @@ spec:
                 sizeLimit: 128Mi
           containers:
             - name: imot
-              image: kaljo14/places-scraper:collect-62f73a5@sha256:39cc48f0df15cb30a920efad3d46a06e7dab843287ab3e24fa62c94570fedc5d
+              image: kaljo14/places-scraper:collect-4a2e42e@sha256:c5964ed1ec752837e2777e354c02d2d2a6e19309c3ba739084808e345948e757
               command: ["/ingest", "collect", "--live", "--publish", "--apply", "--source"]
               args: ["imot_oblast_sale"]
               volumeMounts:
