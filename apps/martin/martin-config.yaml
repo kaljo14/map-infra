@@ -13,6 +13,12 @@ data:
       pool_size: 6
       auto_publish: false
       auto_bounds: skip
+      functions:
+        metro_network:
+          schema: public
+          function: metro_network
+          minzoom: 0
+          maxzoom: 14
       tables:
         places:
           schema: public
@@ -111,6 +117,7 @@ data:
             color: text
             shape_id: text
             weight: int8
+            shared: bool
         metro_line_M2:
           schema: public
           geometry_column: geometry
@@ -122,6 +129,7 @@ data:
             color: text
             shape_id: text
             weight: int8
+            shared: bool
         metro_line_M3:
           schema: public
           geometry_column: geometry
@@ -133,6 +141,7 @@ data:
             color: text
             shape_id: text
             weight: int8
+            shared: bool
         metro_line_M4:
           schema: public
           geometry_column: geometry
@@ -144,6 +153,7 @@ data:
             color: text
             shape_id: text
             weight: int8
+            shared: bool
         population_grid:
           schema: public
           geometry_column: geometry
