@@ -35,7 +35,7 @@ spec:
                 sizeLimit: 128Mi
           containers:
             - name: imot
-              image: kaljo14/places-scraper:collect-497a6f3@sha256:d4d72425d4d8bd5ca129ff8b7e82d1e282af579471488f588054a53116084066
+              image: kaljo14/places-scraper:collect-62f73a5@sha256:39cc48f0df15cb30a920efad3d46a06e7dab843287ab3e24fa62c94570fedc5d
               command: ["/ingest", "collect", "--live", "--publish", "--apply", "--source"]
               args: ["imot_sale"]
               volumeMounts:
@@ -95,7 +95,7 @@ spec:
               type: RuntimeDefault
           containers:
             - name: imot
-              image: kaljo14/places-scraper:collect-497a6f3@sha256:d4d72425d4d8bd5ca129ff8b7e82d1e282af579471488f588054a53116084066
+              image: kaljo14/places-scraper:collect-62f73a5@sha256:39cc48f0df15cb30a920efad3d46a06e7dab843287ab3e24fa62c94570fedc5d
               command: ["/ingest", "collect", "--live", "--publish", "--apply", "--source"]
               args: ["imot"]
               env:
