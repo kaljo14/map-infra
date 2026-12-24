@@ -92,16 +92,19 @@ def main():
                 f"Unprotected persistent resource: {identity(doc)}"
             )
         if kind == "ConfigMap" and meta["name"] == "martin-config":
-            tables = yaml.safe_load(doc["data"]["martin-config.yaml"])["postgres"]["tables"]
+            catalogue = yaml.safe_load(doc["data"]["martin-config.yaml"])["postgres"]
+            assert catalogue["auto_publish"] is False
+            tables = catalogue["tables"]
             # Martin returns geometry alone for explicit tables without properties.
             for name, table in tables.items():
                 assert table.get("properties"), f"Missing Martin tile fields: {name}"
+            retired = ("census_addresses", "property_prices", "foot_traffic", "opportunity_heatmap")
+            for name, table in tables.items():
+                assert not any(key in (name + table["table"]) for key in retired), name
             required = {
-                "pedestrian_sensors_tiles": {"device_id", "total_pedestrians"},
-                "calibrated_foot_traffic_tiles": {"predicted_hourly", "global_percentile"},
-                "ultimate_foot_traffic_tiles": {"predicted_hourly", "syntax_pctl", "poi_pctl"},
-                "sofiaplan_income_tiles": {"score", "label"},
-                "sofiaplan_zoning_tiles": {"score", "label"},
+                "sofia_census_2021": {"grid_id", "population", "youth", "adult", "senior"},
+                "sofia_pois_20261219": {"osm_id", "name", "category", "shop", "tourism", "leisure", "amenity"},
+                "sofiaplan_neighborhoods_tiles": {"label", "id"},
             }
             for name, fields in required.items():
                 assert fields <= tables.get(name, {}).get("properties", {}).keys(), name
