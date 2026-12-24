@@ -19,7 +19,7 @@ spec:
         app: martin
       annotations:
         # Martin mounts the config through subPath.
-        martin.lonctus.com/config-revision: "pi-budget-v1"
+        martin.lonctus.com/config-revision: "metro-network-63"
         lonctus.com/catalog: "schema-47-fields"
         prometheus.io/scrape: "true"
         prometheus.io/port: "9901"
