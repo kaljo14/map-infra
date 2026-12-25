@@ -25,7 +25,7 @@ spec:
       containers:
         # Envoy Sidecar (Exposed)
         - name: envoy
-          image: envoyproxy/envoy:v1.39-latest@sha256:dd85940439de19a0b6ae8419610363ea0ad351d9a994ea007161c206ec1e1865
+          image: envoyproxy/envoy:v1.40-latest@sha256:8de97e654644827d62afdbf7e1d3dc9fee01a8690d410dd1c63a30dc6b6cecbb
           args: ["--config-path", "/etc/envoy/envoy.yaml", "--concurrency", "1"]
           ports:
             - name: http
@@ -46,7 +46,7 @@ spec:
               cpu: 200m
               memory: 256Mi
         - name: places-scraper
-          image: kaljo14/places-scraper:pi-c789633@sha256:129ae27e8c084d84e4149532f5986cf78ec3bf66178e0c679aeeb3224790831f
+          image: kaljo14/places-scraper:pi-10cacab@sha256:9b7ed39ae1c64103656a313e5730ba43529f24bc6ffc9a653e1cc6b4373cc718
           ports:
             - name: app-port
               containerPort: 8080

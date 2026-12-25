@@ -33,12 +33,12 @@ jobs:
             exit 1
           fi
       - name: Open dependency update pull requests
-        uses: renovatebot/github-action@v46.3.7
+        uses: renovatebot/github-action@v46.3.12
         with:
           configurationFile: .github/renovate.cjs
           token: ${{ secrets.RENOVATE_TOKEN }}
           # Pin the bot itself; the github-actions manager updates this version.
-          renovate-version: 44.148.4
+          renovate-version: 44.222.0
           env-regex: '^(?:RENOVATE_\w+|LOG_LEVEL|DOCKERHUB_USERNAME|DOCKERHUB_TOKEN)$'
         env:
           
