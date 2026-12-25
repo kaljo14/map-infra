@@ -17,7 +17,7 @@ spec:
     spec:
       containers:
         - name: frontend
-          image: kaljo14/my-map:pi-040c9a6@sha256:e36f223358039b0b2bdef21fc8aba5955ea9c5d99f29027145e1773d89efaa23
+          image: kaljo14/my-map:pi-fba55bb@sha256:7046679cff63c1b8ada7d31a96dbf045aa82e2fafb3a177597ff7d51657cfeab
           env:
             - name: ENABLE_AUTH
               value: "true"
