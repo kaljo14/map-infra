@@ -46,7 +46,7 @@ spec:
               cpu: 200m
               memory: 256Mi
         - name: places-scraper
-          image: kaljo14/places-scraper:pi-1c2dbda@sha256:144f40dea1aad41685571d39b1fe3f9598e1fb2370970d029d09e7fbd84cb3f2
+          image: kaljo14/places-scraper:pi-4db640b@sha256:d10bc25dcff825aed694bd5fdf4ec2cb8f19ec82d51af3bf21b36a6235a96358
           ports:
             - name: app-port
               containerPort: 8080
