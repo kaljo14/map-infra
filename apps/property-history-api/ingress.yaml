@@ -1,0 +1,28 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: property-history-api
+  namespace: lonctus
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: lonctus.com
+      http:
+        paths:
+          - path: /api/property-history/report
+            pathType: Exact
+            backend:
+              service:
+                name: property-history-api
+                port:
+                  name: http
+    - host: www.lonctus.com
+      http:
+        paths:
+          - path: /api/property-history/report
+            pathType: Exact
+            backend:
+              service:
+                name: property-history-api
+                port:
+                  name: http

@@ -1,0 +1,92 @@
+static_resources:
+  listeners:
+    - name: history
+      address:
+        socket_address: { address: 0.0.0.0, port_value: 8000 }
+      filter_chains:
+        - filters:
+            - name: envoy.filters.network.http_connection_manager
+              typed_config:
+                "@type": type.googleapis.com/envoy.extensions.filters.network.http_connection_manager.v3.HttpConnectionManager
+                stat_prefix: history
+                request_timeout: 25s
+                route_config:
+                  name: history
+                  virtual_hosts:
+                    - name: history
+                      domains: ["*"]
+                      routes:
+                        - match:
+                            path: /api/property-history/report
+                            headers:
+                              - name: ":method"
+                                string_match: { exact: GET }
+                          route: { cluster: reader, timeout: 20s }
+                        - match: { path: /readyz }
+                          route: { cluster: reader, timeout: 3s }
+                        - match: { prefix: "/" }
+                          direct_response: { status: 404 }
+                http_filters:
+                  # Any signed-in map user. Only these verified claims reach the loopback reader.
+                  - name: envoy.filters.http.jwt_authn
+                    typed_config:
+                      "@type": type.googleapis.com/envoy.extensions.filters.http.jwt_authn.v3.JwtAuthentication
+                      providers:
+                        clerk:
+                          issuer: https://clerk.lonctus.com
+                          require_expiration: true
+                          clock_skew_seconds: 5
+                          from_headers:
+                            - name: Authorization
+                              value_prefix: "Bearer "
+                          remote_jwks:
+                            http_uri:
+                              uri: https://clerk.lonctus.com/.well-known/jwks.json
+                              cluster: clerk
+                              timeout: 5s
+                            cache_duration: 300s
+                          claim_to_headers:
+                            - { header_name: x-history-user, claim_name: sub }
+                            - { header_name: x-history-session, claim_name: sid }
+                            - { header_name: x-history-origin, claim_name: azp }
+                            - { header_name: x-history-status, claim_name: sts }
+                      rules:
+                        - match: { path: /readyz }
+                        - match: { prefix: "/" }
+                          requires: { provider_name: clerk }
+                  - name: envoy.filters.http.router
+                    typed_config:
+                      "@type": type.googleapis.com/envoy.extensions.filters.http.router.v3.Router
+  clusters:
+    - name: reader
+      connect_timeout: 2s
+      type: STATIC
+      load_assignment:
+        cluster_name: reader
+        endpoints:
+          - lb_endpoints:
+              - endpoint:
+                  address:
+                    socket_address: { address: 127.0.0.1, port_value: 8080 }
+    - name: clerk
+      connect_timeout: 5s
+      type: LOGICAL_DNS
+      dns_lookup_family: V4_ONLY
+      load_assignment:
+        cluster_name: clerk
+        endpoints:
+          - lb_endpoints:
+              - endpoint:
+                  address:
+                    socket_address: { address: clerk.lonctus.com, port_value: 443 }
+      transport_socket:
+        name: envoy.transport_sockets.tls
+        typed_config:
+          "@type": type.googleapis.com/envoy.extensions.transport_sockets.tls.v3.UpstreamTlsContext
+          sni: clerk.lonctus.com
+          common_tls_context:
+            validation_context:
+              trusted_ca: { filename: /etc/ssl/certs/ca-certificates.crt }
+              match_typed_subject_alt_names:
+                - san_type: DNS
+                  matcher: { exact: clerk.lonctus.com }
