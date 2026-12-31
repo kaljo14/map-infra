@@ -1,0 +1,127 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: property-history-api
+  namespace: lonctus
+  labels:
+    app: property-history-api
+spec:
+  replicas: 1
+  revisionHistoryLimit: 2
+  selector:
+    matchLabels:
+      app: property-history-api
+  template:
+    metadata:
+      labels:
+        app: property-history-api
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: envoy
+          image: envoyproxy/envoy:v1.40-latest@sha256:8de97e654644827d62afdbf7e1d3dc9fee01a8690d410dd1c63a30dc6b6cecbb
+          args: ["--config-path", "/etc/envoy/envoy.yaml", "--concurrency", "1"]
+          ports:
+            - name: http
+              containerPort: 8000
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 4
+          livenessProbe:
+            tcpSocket:
+              port: http
+            periodSeconds: 30
+          resources:
+            requests:
+              cpu: 20m
+              memory: 32Mi
+            limits:
+              cpu: 250m
+              memory: 128Mi
+          volumeMounts:
+            - name: config
+              mountPath: /etc/envoy
+              readOnly: true
+        - name: reader
+          image: kaljo14/lonctus-property-history:reader-6c9184a@sha256:8010cb1af3e901f3ec8d8609987938c5c7f6abb45b3f0d91b7a734bba7876720
+          # The reader binds to 127.0.0.1:8080. Only Envoy is reachable through the Service.
+          env:
+            - name: REPORT_SHA256
+              value: "b1d3331b3148d7cda3912f1018b76b5c40247bf4070cf55f8157e80f8783b234"
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: places-scraper-secret
+                  key: POSTGRES_CONN_STRING
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          resources:
+            requests:
+              cpu: 25m
+              memory: 64Mi
+            limits:
+              cpu: 500m
+              memory: 192Mi
+      volumes:
+        - name: config
+          configMap:
+            name: property-history-envoy
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: property-history-api
+  namespace: lonctus
+spec:
+  type: ClusterIP
+  selector:
+    app: property-history-api
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: property-history-api
+  namespace: lonctus
+spec:
+  podSelector:
+    matchLabels:
+      app: property-history-api
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+      ports:
+        - { protocol: UDP, port: 53 }
+        - { protocol: TCP, port: 53 }
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: database
+      ports:
+        - { protocol: TCP, port: 5432 }
+    # Envoy fetches Clerk's public keys over HTTPS.
+    - ports:
+        - { protocol: TCP, port: 443 }

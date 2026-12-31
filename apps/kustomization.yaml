@@ -3,7 +3,7 @@ kind: Kustomization
 resources:
   - frontend
   - property-history
-  - property-history-publish.yaml
+  - property-history-api
   - docs
   - places-scraper
   - martin
