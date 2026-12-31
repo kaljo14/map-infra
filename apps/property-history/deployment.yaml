@@ -1,0 +1,91 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: property-history
+  namespace: lonctus
+  labels:
+    app: property-history
+spec:
+  replicas: 1
+  revisionHistoryLimit: 2
+  selector:
+    matchLabels:
+      app: property-history
+  template:
+    metadata:
+      labels:
+        app: property-history
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 101
+        runAsGroup: 101
+        fsGroup: 101
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: property-history
+          # Static viewer and ciphertext only. The access file stays off the cluster.
+          image: kaljo14/lonctus-property-history:4c34bd3-c345388ab995@sha256:2123abd0f6b5023d5ca6427098a5661732536e5625d4bc6c5d641e0fc4663ae3
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8080
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          readinessProbe:
+            httpGet:
+              path: /property-history/
+              port: http
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /property-history/
+              port: http
+            periodSeconds: 30
+          resources:
+            requests:
+              cpu: 10m
+              memory: 12Mi
+            limits:
+              cpu: 200m
+              memory: 48Mi
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir:
+            medium: Memory
+            sizeLimit: 12Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: property-history
+  namespace: lonctus
+spec:
+  type: ClusterIP
+  selector:
+    app: property-history
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: property-history-no-egress
+  namespace: lonctus
+spec:
+  podSelector:
+    matchLabels:
+      app: property-history
+  policyTypes:
+    - Egress
+  egress: []
